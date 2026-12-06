@@ -1,53 +1,14 @@
 const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron')
 const { spawn } = require('node:child_process')
-const { inflateRawSync } = require('node:zlib')
-const { readFileSync } = require('node:fs')
 const fs = require('node:fs/promises')
 const path = require('node:path')
 
-const protocolPrefix = 'GOPL1.'
+const projectBundleModule = app.isPackaged
+  ? path.join(process.resourcesPath, 'golast-deps', 'goplauncher', 'project-bundle.cjs')
+  : path.join(__dirname, '../../golast-deps/goplauncher/project-bundle.cjs')
+const { decodeProjectFile } = require(projectBundleModule)
 let mainWindow
 let pendingProjectPath
-
-function decodeProjectFile(filePath) {
-  const encoded = readFileSync(filePath, 'utf8').trim()
-  if (encoded.length > 128 * 1024) throw new Error('Project bundle is too large.')
-  if (!encoded.startsWith(protocolPrefix) || !/^[A-Za-z0-9_-]+$/.test(encoded.slice(protocolPrefix.length))) {
-    throw new Error('This is not a supported GopLauncher project file.')
-  }
-  let project
-  try {
-    const bytes = Buffer.from(encoded.slice(protocolPrefix.length), 'base64url')
-    project = JSON.parse(inflateRawSync(bytes, { maxOutputLength: 1024 * 1024 }).toString('utf8'))
-  } catch {
-    throw new Error('The project bundle is damaged or could not be decoded.')
-  }
-
-  if (project.version !== 1 || typeof project.name !== 'string' || !project.name.trim() || project.name.length > 80 || !Array.isArray(project.tasks) || project.tasks.length < 1 || project.tasks.length > 8) {
-    throw new Error('The project bundle has an invalid or unsupported manifest.')
-  }
-  if (project.root !== undefined && typeof project.root !== 'string') throw new Error('Project root must be a relative path.')
-  const root = path.resolve(path.dirname(filePath), project.root || '.')
-  const tasks = project.tasks.map((task) => {
-    if (!task || typeof task.label !== 'string' || !task.label.trim() || task.label.length > 80 || typeof task.command !== 'string' || !task.command.trim() || task.command.length > 128 || !Array.isArray(task.args) || task.args.length > 64) {
-      throw new Error('The project manifest contains an invalid task.')
-    }
-    const cwd = path.resolve(root, typeof task.cwd === 'string' ? task.cwd : '.')
-    const relative = path.relative(root, cwd)
-    if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('Task working directories must stay inside the project root.')
-    if (task.args.some((argument) => typeof argument !== 'string' || argument.length > 2048)) throw new Error('Task arguments must be strings of 2048 characters or fewer.')
-    return { label: task.label, command: task.command, args: task.args, cwd }
-  })
-
-  let projectUrl = ''
-  if (project.projectUrl) {
-    const url = new URL(project.projectUrl)
-    if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Project URL must use HTTP or HTTPS.')
-    projectUrl = url.toString()
-  }
-
-  return { name: project.name, root, tasks, projectUrl }
-}
 
 function sendProjectPath(filePath) {
   pendingProjectPath = filePath
@@ -87,7 +48,6 @@ ipcMain.handle('select-project', async () => {
 })
 
 ipcMain.handle('load-project', async (_event, filePath) => {
-  if (typeof filePath !== 'string' || !filePath.toLowerCase().endsWith('.gle')) throw new Error('Choose a .gle project file.')
   await fs.access(filePath)
   const project = decodeProjectFile(filePath)
   return { filePath, name: project.name, root: project.root, projectUrl: project.projectUrl, tasks: project.tasks.map(({ label, command, args }) => ({ label, command, args })) }

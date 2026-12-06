@@ -1,16 +1,36 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { resolveShaderFlags } from '../lib/shaderFlags.js'
 import { getSceneTextures } from '../lib/sceneTextures.js'
 
 const shaderFlags = resolveShaderFlags(import.meta.env)
+const noAssets = []
 
-export default function SceneViewport({ parts, selectedId, onSelect, className = '' }) {
+function disposeTree(root, disposeTextures = true) {
+  root.traverse((object) => {
+    if (object.geometry) object.geometry.dispose()
+    if (!object.material) return
+    const materials = Array.isArray(object.material) ? object.material : [object.material]
+    for (const material of materials) {
+      if (disposeTextures) {
+        for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap', 'bumpMap']) {
+          material[key]?.dispose()
+        }
+      }
+      material.dispose()
+    }
+  })
+}
+
+export default function SceneViewport({ parts, selectedId, onSelect, assets = noAssets, className = '' }) {
   const containerRef = useRef(null)
   const groupRef = useRef(null)
   const onSelectRef = useRef(onSelect)
   const [viewportError, setViewportError] = useState('')
+  const [assetError, setAssetError] = useState('')
 
   useEffect(() => {
     onSelectRef.current = onSelect
@@ -43,6 +63,10 @@ export default function SceneViewport({ parts, selectedId, onSelect, className =
     const scene = new THREE.Scene()
     scene.background = new THREE.Color('#141a20')
     scene.fog = new THREE.Fog('#141a20', 28, 90)
+    const roomEnvironment = new RoomEnvironment()
+    const environmentGenerator = new THREE.PMREMGenerator(renderer)
+    const environmentTarget = environmentGenerator.fromScene(roomEnvironment)
+    scene.environment = environmentTarget.texture
 
     const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 250)
     camera.position.set(12, 10, 14)
@@ -127,6 +151,10 @@ export default function SceneViewport({ parts, selectedId, onSelect, className =
       resizeObserver.disconnect()
       renderer.domElement.removeEventListener('click', handleClick)
       controls.dispose()
+      for (const object of objects.children) disposeTree(object, object.userData.partId === undefined)
+      environmentTarget.dispose()
+      roomEnvironment.dispose()
+      environmentGenerator.dispose()
       scene.traverse((object) => {
         if (object.geometry) object.geometry.dispose()
         if (object.material) {
@@ -144,8 +172,7 @@ export default function SceneViewport({ parts, selectedId, onSelect, className =
     if (!group) return
 
     for (const object of group.children) {
-      object.geometry.dispose()
-      object.material.dispose()
+      disposeTree(object, object.userData.partId === undefined)
     }
     group.clear()
 
@@ -154,13 +181,15 @@ export default function SceneViewport({ parts, selectedId, onSelect, className =
         ? new THREE.SphereGeometry(0.5, 28, 20)
         : new THREE.BoxGeometry(1, 1, 1)
       const textures = getSceneTextures(part.shape)
-      const material = new THREE.MeshStandardMaterial({
+      const material = new THREE.MeshPhysicalMaterial({
         color: part.color,
         map: textures.map,
         bumpMap: shaderFlags.FFlagStudioShaderBumpMaps ? textures.bumpMap : null,
         bumpScale: part.shape === 'sphere' ? 0.025 : 0.04,
-        roughness: part.shape === 'sphere' ? 0.48 : 0.74,
-        metalness: part.shape === 'sphere' ? 0.08 : 0.02,
+        roughness: part.roughness ?? (part.shape === 'sphere' ? 0.48 : 0.72),
+        metalness: part.metalness ?? (part.shape === 'sphere' ? 0.08 : 0),
+        clearcoat: part.clearcoat ?? (part.shape === 'sphere' ? 0.08 : 0),
+        clearcoatRoughness: 0.18,
         emissive: part.id === selectedId ? '#1b4730' : '#000000',
         emissiveIntensity: 0.7,
       })
@@ -172,12 +201,56 @@ export default function SceneViewport({ parts, selectedId, onSelect, className =
       mesh.userData.partId = part.id
       group.add(mesh)
     }
-  }, [parts, selectedId])
+
+    let cancelled = false
+    const loader = new GLTFLoader()
+    const attachments = {
+      hat: [0, 3.9, 0],
+      back: [0, 2.15, -0.55],
+      torso: [0, 2.1, 0.45],
+      leftHand: [-1.15, 1.2, 0],
+      rightHand: [1.15, 1.2, 0],
+    }
+    for (const asset of assets) {
+      loader.load(asset.url, (gltf) => {
+        const model = gltf.scene
+        if (cancelled || !groupRef.current) {
+          disposeTree(model)
+          return
+        }
+        const bounds = new THREE.Box3().setFromObject(model)
+        const size = bounds.getSize(new THREE.Vector3())
+        const largestDimension = Math.max(size.x, size.y, size.z)
+        if (!Number.isFinite(largestDimension) || largestDimension <= 0) {
+          disposeTree(model)
+          setAssetError(`Could not preview ${asset.name}.`)
+          return
+        }
+        const scale = Math.min(1, 1.2 / largestDimension)
+        const center = bounds.getCenter(new THREE.Vector3())
+        const [x, y, z] = attachments[asset.attachment] ?? attachments.hat
+        model.scale.setScalar(scale)
+        model.position.set(x - center.x * scale, y - center.y * scale, z - center.z * scale)
+        model.traverse((object) => {
+          if (object.isMesh) {
+            object.castShadow = true
+            object.receiveShadow = true
+          }
+        })
+        groupRef.current.add(model)
+        setAssetError('')
+      }, undefined, () => {
+        if (!cancelled) setAssetError(`Could not load ${asset.name}.`)
+      })
+    }
+    return () => { cancelled = true }
+  }, [assets, parts, selectedId])
 
   return (
     <div className={`relative min-h-70 overflow-hidden bg-[#141a20] ${className}`} ref={containerRef}>
       {viewportError && <p className="absolute inset-0 grid place-items-center px-6 text-center text-sm text-amber-200" role="alert">{viewportError}</p>}
       {!viewportError && <span className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-md bg-black/45 px-2.5 py-1.5 text-[10px] font-semibold text-zinc-300">Drag to orbit · scroll to zoom</span>}
+      {assetError && <p className="absolute right-3 top-3 z-10 max-w-64 rounded-md bg-black/70 px-2.5 py-1.5 text-[10px] text-amber-200" role="status">{assetError}</p>}
     </div>
   )
 }

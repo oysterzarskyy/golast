@@ -2,7 +2,8 @@ export const API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.PRO
 
 export async function apiRequest(path, { token, ...options } = {}) {
   const headers = new Headers(options.headers || {})
-  if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData
+  if (options.body && !isFormData && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
   let response

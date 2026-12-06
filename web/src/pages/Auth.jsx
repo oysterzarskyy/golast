@@ -67,7 +67,7 @@ export default function Auth() {
             {mode === 'login' ? 'Create account' : 'Sign in'}
           </button>
         </p>
-        {mode === 'login' && <p className="mt-5 rounded-xl bg-zinc-950 px-3 py-2 text-center text-xs text-zinc-600">example: <span className="text-zinc-400">admin</span> / <span className="text-zinc-400">password123</span></p>}
+        {mode === 'login' && import.meta.env.DEV && <p className="mt-5 rounded-xl bg-zinc-950 px-3 py-2 text-center text-xs text-zinc-600">development account: <span className="text-zinc-400">admin</span> / <span className="text-zinc-400">password123</span></p>}
       </section>
     </main>
   )

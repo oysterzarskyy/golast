@@ -1,13 +1,5 @@
--- golast goa 1
+local workspace = game:GetService("Workspace")
 
---[[ 
-    goa
-]]
-
-local db = require("ReplicatedStorage/authContext")
-
-local dbr = wfc:(db) -- waitforchild demo
-
-if dbr == output(.noerr) -- if 0 errors found on the waitforchild, return:
-    return "absolutely simple dbr"
-end
+workspace:FireSignal("Part.Touched", "part-1")
+RemoteEvent:FireServer("hello from Goa")
+print("Goa example completed")

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://golast.dev/schemas/goplauncher-manifest-v1.schema.json",
+  "title": "GopLauncher project manifest v1",
+  "type": "object",
+  "required": ["version", "name", "tasks"],
+  "properties": {
+    "version": { "const": 1 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "root": { "type": "string", "maxLength": 2048 },
+    "projectUrl": {
+      "type": "string",
+      "maxLength": 2048,
+      "format": "uri",
+      "pattern": "^https?://"
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["label", "command", "args"],
+        "properties": {
+          "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "command": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "args": {
+            "type": "array",
+            "maxItems": 64,
+            "items": { "type": "string", "maxLength": 2048 }
+          },
+          "cwd": { "type": "string", "maxLength": 2048 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

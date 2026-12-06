@@ -14,6 +14,20 @@ const createEmptyData = () => ({
   sessions: [],
   bannedAccounts: [],
   securityReports: [],
+  friendRequests: [],
+  friendships: [],
+  userBlocks: [],
+  messages: [],
+  presence: [],
+  ugcItems: [],
+  ugcReviewTokens: [],
+  groups: [],
+  groupMemberships: [],
+  notifications: [],
+  activities: [],
+  ugcFavorites: [],
+  ugcRatings: [],
+  ugcCollections: [],
 })
 let databasePromise
 let writeQueue = Promise.resolve()
@@ -23,7 +37,28 @@ async function openDatabase() {
   const data = db.data ?? createEmptyData()
   let normalized = false
 
-  for (const collection of ['users', 'games', 'inventory', 'sessions', 'bannedAccounts', 'securityReports']) {
+  for (const collection of [
+    'users',
+    'games',
+    'inventory',
+    'sessions',
+    'bannedAccounts',
+    'securityReports',
+    'friendRequests',
+    'friendships',
+    'userBlocks',
+    'messages',
+    'presence',
+    'ugcItems',
+    'ugcReviewTokens',
+    'groups',
+    'groupMemberships',
+    'notifications',
+    'activities',
+    'ugcFavorites',
+    'ugcRatings',
+    'ugcCollections',
+  ]) {
     if (!Array.isArray(data[collection])) {
       data[collection] = []
       normalized = true
@@ -37,8 +72,26 @@ async function openDatabase() {
 
   if (isEmpty) {
     const seedDevelopmentAccount = process.env.NODE_ENV !== 'production'
+    const bootstrapUsername = process.env.BOOTSTRAP_ADMIN_USERNAME
+    const bootstrapPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD
+    if (Boolean(bootstrapUsername) !== Boolean(bootstrapPassword)) {
+      throw new Error('Set both BOOTSTRAP_ADMIN_USERNAME and BOOTSTRAP_ADMIN_PASSWORD to create the initial production administrator.')
+    }
+    if (bootstrapUsername && (!/^[a-zA-Z0-9_]{3,20}$/.test(bootstrapUsername)
+      || Buffer.byteLength(bootstrapPassword, 'utf8') < 12
+      || Buffer.byteLength(bootstrapPassword, 'utf8') > 72)) {
+      throw new Error('Bootstrap administrator credentials must use a 3-20 character username and a 12-72 byte password.')
+    }
     const adminId = nanoid()
-    const admin = {
+    const accountToSeed = bootstrapUsername ? {
+      id: adminId,
+      username: bootstrapUsername,
+      passwordHash: await bcrypt.hash(bootstrapPassword, 10),
+      coins: 1000,
+      avatarColor: '#34d399',
+      role: 'admin',
+      createdAt: new Date().toISOString(),
+    } : {
       id: adminId,
       username: 'admin',
       passwordHash: await bcrypt.hash('password123', 10),
@@ -48,7 +101,7 @@ async function openDatabase() {
       createdAt: new Date().toISOString(),
     }
 
-    if (seedDevelopmentAccount) data.users.push(admin)
+    if (seedDevelopmentAccount || bootstrapUsername) data.users.push(accountToSeed)
     await db.write()
   }
 

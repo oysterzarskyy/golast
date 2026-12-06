@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "sourceOfTruth": "The Go module versions are in src/go.mod; native CMake revisions are declared in src/CMakeLists.txt.",
+  "luaRuntime": {
+    "name": "Lua 5.5.1",
+    "localSnapshot": "../vendors/lua_5.5.1",
+    "purpose": "Goa's Lua 5.5 backend"
+  },
+  "goModules": [
+    {
+      "name": "rbxfile",
+      "module": "github.com/robloxapi/rbxfile",
+      "revision": "v0.6.5",
+      "adapter": "rbxadapter"
+    },
+    {
+      "name": "Box2D",
+      "module": "github.com/ByteArena/box2d",
+      "revision": "v1.0.2"
+    },
+    {
+      "name": "resolv",
+      "module": "github.com/solarlune/resolv",
+      "revision": "v0.0.0-20241219165224-8b4e8c15ba3b"
+    }
+  ],
+  "nativeFetchContent": [
+    {
+      "name": "Luau",
+      "repository": "https://github.com/luau-lang/luau",
+      "revision": "5d0e79e61d11ac01888802afabf2476d4e18a0f4",
+      "localSnapshot": "vendors/luau"
+    },
+    {
+      "name": "Raylib",
+      "repository": "https://github.com/raysan5/raylib",
+      "revision": "5.5",
+      "localSnapshot": "vendors/raylib"
+    },
+    {
+      "name": "Dear ImGui",
+      "repository": "https://github.com/ocornut/imgui",
+      "revision": "v1.91.8",
+      "localSnapshot": "vendors/imgui"
+    },
+    {
+      "name": "rlImGui",
+      "repository": "https://github.com/raylib-extras/rlImGui",
+      "revision": "5c17e70e98ae9f50ca94bdcad0e3b3536b46a203",
+      "localSnapshot": "vendors/rlImGui"
+    },
+    {
+      "name": "nlohmann/json",
+      "repository": "https://github.com/nlohmann/json",
+      "revision": "v3.11.3",
+      "localSnapshot": "vendors/nlohmann_json"
+    },
+    {
+      "name": "cpp-httplib",
+      "repository": "https://github.com/yhirose/cpp-httplib",
+      "revision": "v0.18.3",
+      "localSnapshot": "vendors/cpp-httplib"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://golast.dev/schemas/goa-event-v1.schema.json",
+  "title": "Goa event v1",
+  "type": "object",
+  "required": ["name", "payload"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "payload": { "type": "string", "maxLength": 8192 }
+  },
+  "additionalProperties": false
+}

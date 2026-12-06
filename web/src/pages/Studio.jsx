@@ -34,6 +34,9 @@ function createPart(shape, count) {
     scaleY: 1,
     scaleZ: 2,
     color: shape === 'sphere' ? '#83b7e9' : '#7cdb9b',
+    roughness: shape === 'sphere' ? 0.48 : 0.72,
+    metalness: shape === 'sphere' ? 0.08 : 0,
+    clearcoat: shape === 'sphere' ? 0.08 : 0,
   }
 }
 
@@ -47,13 +50,20 @@ export default function Studio() {
     description: template.summary,
     genre: template.genre,
   }))
-  const [parts, setParts] = useState(() => createTemplateParts(template))
+  const [parts, setParts] = useState(() => createTemplateParts(template).map((part) => ({
+    roughness: part.shape === 'sphere' ? 0.48 : 0.72,
+    metalness: part.shape === 'sphere' ? 0.08 : 0,
+    clearcoat: part.shape === 'sphere' ? 0.08 : 0,
+    ...part,
+  })))
   const [selectedId, setSelectedId] = useState(() => parts[0]?.id ?? '')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [playtesting, setPlaytesting] = useState(false)
   const [workspace, setWorkspace] = useState('world')
-  const [scriptDialect, setScriptDialect] = useState('luau')
+  const [scriptDialect, setScriptDialect] = useState(() => (
+    new URLSearchParams(window.location.search).get('dialect') === 'lua55' ? 'lua55' : 'luau'
+  ))
   const [scriptDraft, setScriptDraft] = useState(loadScriptDraft)
   const selectedPart = useMemo(() => parts.find((part) => part.id === selectedId) ?? null, [parts, selectedId])
 
@@ -78,6 +88,7 @@ export default function Studio() {
   function updatePart(field, value) {
     if (['x', 'y', 'z'].includes(field)) value = Math.max(-100, Math.min(100, value))
     if (['scaleX', 'scaleY', 'scaleZ'].includes(field)) value = Math.max(0.25, Math.min(24, value))
+    if (['roughness', 'metalness', 'clearcoat'].includes(field)) value = Math.max(0, Math.min(1, value))
     setParts((current) => current.map((part) => part.id === selectedId ? { ...part, [field]: value } : part))
   }
 
@@ -200,6 +211,20 @@ export default function Studio() {
                   {[['scaleX', 'X'], ['scaleY', 'Y'], ['scaleZ', 'Z']].map(([axis, label]) => <label className="text-[10px] font-semibold uppercase text-zinc-500" key={axis}>{label}<input className="mt-1 h-8 w-full rounded-md border border-white/8 bg-zinc-950 px-2 text-xs text-white outline-none focus:border-emerald-400/50" max={24} min={0.25} onChange={(event) => updatePart(axis, Number(event.target.value))} step="0.25" type="number" value={selectedPart[axis]} /></label>)}
                 </div></div>
                 <label className="flex items-center justify-between text-[11px] font-bold text-zinc-400">Color<input aria-label="Part color" className="size-8 cursor-pointer rounded border-0 bg-transparent" onChange={(event) => updatePart('color', event.target.value)} type="color" value={selectedPart.color} /></label>
+                <div className="space-y-3 border-t border-white/8 pt-3">
+                  <h3 className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">PBR surface</h3>
+                  {[['roughness', 'Roughness'], ['metalness', 'Metalness'], ['clearcoat', 'Clearcoat']].map(([field, label]) => {
+                    const fallback = field === 'roughness'
+                      ? selectedPart.shape === 'sphere' ? 0.48 : 0.72
+                      : field === 'metalness' || field === 'clearcoat'
+                        ? selectedPart.shape === 'sphere' ? 0.08 : 0
+                        : 0
+                    const value = selectedPart[field] ?? fallback
+                    return <label className="block text-[10px] font-semibold text-zinc-400" key={field}>{label}<span className="float-right tabular-nums text-zinc-500">{value.toFixed(2)}</span>
+                      <input aria-label={label} className="mt-1.5 w-full accent-emerald-400" max="1" min="0" onChange={(event) => updatePart(field, Number(event.target.value))} step="0.01" type="range" value={value} />
+                    </label>
+                  })}
+                </div>
                 <div className="rounded-md border border-white/6 bg-zinc-950/60 p-2.5 text-[10px] leading-relaxed text-zinc-600">Changes appear in the viewport immediately.</div>
               </div>
             ) : <p className="text-xs text-zinc-500">Select an object to edit its properties.</p>}

@@ -1,17 +1,18 @@
 :root {
   color-scheme: light dark;
 
-  /* Dark palette */
-  --bg-dark: #121212;
-  --text-dark: #c7c7c7;
+  --golast-blue: #0074bd;
+  --golast-play: #00b06f;
+  --bg-dark: #232527;
+  --text-dark: #d6d7d8;
   --text-h1-dark: #ffffff;
-  --text-h-all-dark: #c9c9c9;
-  --even-rtable-dark: #1e1e1e;
-  --odd-rtable-dark: #2c2c2c;
-  --border-dark: #333333;
-  --thead-dark: #252525;
-  --hover-dark: #353535;
-  --link-dark: #7ab7ff;
+  --text-h-all-dark: #f0f1f2;
+  --even-rtable-dark: #2b2d30;
+  --odd-rtable-dark: #252729;
+  --border-dark: #424549;
+  --thead-dark: #0074bd;
+  --hover-dark: #34373a;
+  --link-dark: #56b5f5;
 
   /* Matching light palette */
   --bg-light: #ffffff;
@@ -23,7 +24,7 @@
   --border-light: #dcdcdc;
   --thead-light: #eaeaea;
   --hover-light: #e6eef8;
-  --link-light: #0056b3;
+  --link-light: #0074bd;
 }
 
 *, *::before, *::after {
@@ -33,7 +34,7 @@
 body {
   background-color: light-dark(var(--bg-light), var(--bg-dark));
   color: light-dark(var(--text-light), var(--text-dark));
-  font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Source Sans 3', 'Source Sans Pro', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 16px;
   line-height: 1.65;
   max-width: 820px;
@@ -50,7 +51,10 @@ body {
   gap: 1rem;
   padding-bottom: 1rem;
   margin-bottom: 1.75rem;
-  border-bottom: 1px solid light-dark(var(--border-light), var(--border-dark));
+  border-bottom: 4px solid var(--golast-blue);
+  background-color: light-dark(#0074bd, #0074bd);
+  color: #ffffff;
+  padding: 0.6rem 0.9rem;
 }
 
 .header-top h1 {
@@ -144,6 +148,23 @@ table {
   margin: 1.5rem 0;
   font-size: 0.95rem;
   border: 1px solid light-dark(var(--border-light), var(--border-dark));
+}
+
+button, .button-play {
+  border: 1px solid light-dark(#0074bd, #424549);
+  border-radius: 5px;
+  background: var(--golast-play);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.45rem 0.9rem;
+}
+
+.card {
+  border: 1px solid light-dark(var(--border-light), var(--border-dark));
+  border-radius: 6px;
+  background: light-dark(#ffffff, #2b2d30);
+  padding: 1rem;
 }
 
 th, td {

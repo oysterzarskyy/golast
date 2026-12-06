@@ -48,6 +48,8 @@
                 "GolastEngine",
                 "GolastSecurity",
                 "GolastLuau",
+                "GolastStudio",
+                "GoaRunner",
                 "GoaSmoke"
             ],
             "options": {
@@ -104,8 +106,24 @@
             "problemMatcher": []
         },
         {
-            "label": "Build Goa, C++ and Go",
-            "dependsOn": "Goa: Build Go engine",
+            "label": "GopLauncher: Check shared bundle",
+            "type": "shell",
+            "command": "npm",
+            "args": [
+                "run",
+                "check"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/goplauncher"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Build Golast, Goa and GopLauncher",
+            "dependsOn": [
+                "Goa: Build Go engine",
+                "GopLauncher: Check shared bundle"
+            ],
             "dependsOrder": "sequence",
             "group": {
                 "kind": "build",

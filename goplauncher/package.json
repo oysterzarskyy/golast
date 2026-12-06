@@ -8,14 +8,17 @@
     "dev": "electron .",
     "dev:golast": "electron src/golast-main.cjs",
     "build:native": "cmake -S ../src -B ../src/build -DCMAKE_BUILD_TYPE=Release && cmake --build ../src/build --config Release && cmake --install ../src/build --config Release --prefix ../src/build/install",
-    "check": "node --check src/main.cjs && node --check src/preload.cjs && node --check src/renderer.cjs && node --check src/golast-main.cjs && node --check scripts/pack-project.mjs",
+    "check": "node --check src/main.cjs && node --check src/preload.cjs && node --check src/renderer.cjs && node --check src/golast-main.cjs && node --check scripts/pack-project.mjs && node --check ../golast-deps/goplauncher/project-bundle.cjs && node --test ../golast-deps/goplauncher/project-bundle.test.cjs",
     "pack:golast": "node scripts/pack-project.mjs projects/golast.project.json ../gopl_golast.gle",
     "dist:win": "electron-builder --win nsis portable",
     "dist:golast:win": "npm run build:native && npm ci --prefix ../web && npm run build --prefix ../web && npm ci --omit=dev --prefix ../api && electron-builder --config golast-builder.json --win nsis portable",
     "dist:mac": "electron-builder --mac",
     "dist:linux": "electron-builder --linux",
     "dist:golast:mac": "npm run build:native && npm ci --prefix ../web && npm run build --prefix ../web && npm ci --omit=dev --prefix ../api && electron-builder --config golast-builder.json --mac dmg pkg zip",
-    "dist:golast:linux": "npm run build:native && npm ci --prefix ../web && npm run build --prefix ../web && npm ci --omit=dev --prefix ../api && electron-builder --config golast-builder.json --linux AppImage deb rpm"
+    "dist:golast:linux": "npm run build:native && npm ci --prefix ../web && npm run build --prefix ../web && npm ci --omit=dev --prefix ../api && electron-builder --config golast-builder.json --linux AppImage deb rpm",
+    "dist:golast:win:ci": "npm run build:native && electron-builder --config golast-builder.json --win nsis portable",
+    "dist:golast:mac:ci": "npm run build:native && electron-builder --config golast-builder.json --mac dmg pkg zip",
+    "dist:golast:linux:ci": "npm run build:native && electron-builder --config golast-builder.json --linux AppImage deb rpm"
   },
   "devDependencies": {
     "electron": "^45.6.1",
@@ -54,6 +57,12 @@
     "win": {
       "target": ["nsis", "portable"]
     },
+    "extraResources": [
+      {
+        "from": "../golast-deps/goplauncher/project-bundle.cjs",
+        "to": "golast-deps/goplauncher/project-bundle.cjs"
+      }
+    ],
     "nsis": {
       "artifactName": "${productName}-Setup-${version}-${arch}.${ext}",
       "oneClick": false,

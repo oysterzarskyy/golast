@@ -18,11 +18,12 @@ golast/
 ├── ⚙️ .vscode/
 ├── 📁 api/      # Backend services and database endpoints
 ├── 📁 envs/     # Environment configuration files
+├── 📁 golast-deps/ # Shared engine, Goa, and launcher contracts/adapters
 ├── 📁 goplauncher/ # Cross-platform desktop launcher source and .gle packer
 ├── 📁 src/      # Native Go runtime and C++ world engine
 ├── 📁 training/ # Experimental training scripts and sandboxes
 ├── 📁 web/      # Frontend client application (Vite + JS)
-├── 📁 static/   # Project introduction and Golast Dicts wiki
+├── 📁 docs/     # Project introduction and Golast Dicts wiki
 ├── 📄 gopl_golast.gle # Compact, reversible Golast launch-project bundle
 ├── 🙈 .gitignore
 ├── 📦 package-lock.json
@@ -30,6 +31,15 @@ golast/
 ```
 
 ## Native Golast Engine
+
+The `golast-deps/` workspace contains first-party shared code used by the Go
+engine, Goa C API, and GopLauncher: GLX and snapshot format constants, a
+versioned native header, Roblox model/place format adapters, and the bounded
+`.gle` bundle codec. `src/go.mod` replaces `golast/deps` with this local module,
+the `goa` CMake target exports its include directory, and both launcher
+packaging configurations include the shared bundle codec. Local native source
+snapshots can be placed in `golast-deps/vendors/`; pinned FetchContent sources
+remain the fallback.
 
 The native engine code lives in `src/`: Go loads scene JSON and calls the C++ world core through cgo. The `goa` static CMake target is the shared C API for two explicit script dialects: vendored Lua 5.5.1 and the pinned official Luau compiler/VM. Both dialects run with restricted libraries and source, memory, and instruction limits; choose `lua55` or `luau` per script rather than mixing their grammars. `GolastLuau.dll` preserves its existing API as a wrapper over the Goa Luau backend. C++, Go, and the Rust scaffold all link to the same `goa` target.
 
@@ -68,13 +78,21 @@ g++ -std=c++17 -Wall -Wextra -pedantic -DGOLAST_ENGINE_BUILD -Isrc -Isrc\include
 
 VS Code's C++ configuration points at the Luau headers in CMake's `src/build/_deps/luau-src` checkout. Run the CMake configure command once to fetch those headers and clear IntelliSense include errors.
 
-The `goa` archive contains the common API and Lua 5.5 backend; its CMake target also links the pinned Luau compiler, VM, AST, bytecode, and common static archives. Go and Rust link those same CMake-built archives. The VS Code **Build Goa, C++ and Go** task builds Goa first, then the native libraries, C++ tests, Go tests, and Go engine. The Rust FFI scaffold is in `rust/goa-bridge/`; Cargo invokes the same CMake project.
+The `goa` archive contains the common API and Lua 5.5 backend; its CMake target also links the pinned Luau compiler, VM, AST, bytecode, and common static archives. Go and Rust link those same CMake-built archives and compare the ABI version from `golast-deps`. The VS Code **Build Golast, Goa and GopLauncher** task builds native and Go targets, tests the shared launcher codec, and runs its checks. The Rust FFI scaffold is in `rust/goa-bridge/`; Cargo invokes the same CMake project.
+
+The native `GolastStudio` desktop app is built by CMake with Raylib, Dear ImGui, and rlImGui; its starter 3D viewport, classic slate tool panels, Explorer, properties, and Goa script runner are separate from the React/Electron play experience. Configure and build it with the other C++ targets, then launch `src/build/bin/Release/GolastStudio.exe` on Windows. The source also exposes `pkg/network` for CBOR/MessagePack snapshots, bounded rollback history, KCP framing, and WebRTC data channels; callers must provide trusted peer-signaling and authorization, configure their own ICE servers, and protect raw KCP traffic before using it over untrusted networks.
+
+The Studio's Easel AI tab optionally connects to a local Ollama-compatible service at `http://127.0.0.1:11434`; install/start Ollama and pull `qwen2.5-coder:1.5b`, or configure `GOLAST_EASEL_ENDPOINT` and `GOLAST_EASEL_MODEL` for another local model. The client rejects non-loopback endpoints and displays suggestions only; generated code is never executed or applied automatically.
+
+Convert Roblox model/place files with the Go engine CLI: `golast-engine --convert model.rbxm --output model.glxm` (or `--export model.glxm --output model.rbxm`). GLX v1 stores the parsed instance tree in a zstd-compressed, checksummed container; this first converter preserves source data but does not claim Roblox-compatible optimized geometry baking or a separate uPNG texture pipeline.
 
 ## Golast Web App and Studio
 
 The React/Three.js web client is the browser play experience and Studio preview. Official Golast Studio renders through WebGL with generated surface textures, surface detail, and soft shadows. Its Monaco-based Goa editor keeps local drafts on the device; drafts are not executed or included when publishing a world. Shader FFlags are an allowlisted set of boolean build-time options: `VITE_FFLAG_STUDIO_SHADER_BUMP_MAPS` toggles the existing procedural bump maps, and `VITE_FFLAG_STUDIO_SHADER_DIAGNOSTICS` controls Three.js shader compile diagnostics. They never accept or evaluate shader source. New installs start without seeded demo games: choose **Studio** to pick an editable blank-world, parkour, island, or space template and publish your own experience. Existing saved experiences are preserved.
 
-The separate Fastify API in `api/` handles web accounts and experience listings; it is not the native engine. For local development, run `npm ci` and `npm run dev` from `api/` after creating `api/.env` with a `JWT_SECRET` of at least 32 characters. In a second terminal, run the web client from `web/` with `npm ci` and `npm run dev`.
+The separate Fastify API in `api/` handles web accounts and experience listings; it is not the native engine. It also stores account-backed profiles, dark/light preferences, R6/R15 avatar outfits, friend requests, online presence, friend-only private messages, public groups, notifications, and a friend activity feed. Catalog submissions support raster decals/images, bounded GLB models, and Lua 5.5/Luau source; every asset remains private until staff approve it. One-time moderation links expire after 24 hours and require moderator sign-in. Uploaded scripts are never executed by the API or browser; native Goa VM execution remains explicit and sandboxed. See [`api/README.md`](api/README.md) for API routes, asset limits, and moderator setup.
+
+For local development, run `npm ci` and `npm run dev` from `api/` after creating `api/.env` with a `JWT_SECRET` of at least 32 characters. The first empty development database includes the documented local admin account. Production administrators must be bootstrapped with `BOOTSTRAP_ADMIN_USERNAME` and `BOOTSTRAP_ADMIN_PASSWORD` on first startup. In a second terminal, run the web client from `web/` with `npm ci` and `npm run dev`.
 
 ### Docker
 
@@ -90,7 +108,7 @@ Open `http://localhost:4000`. Compose persists account and experience data in th
 
 Golast Desktop is a Windows app containing the React client and its local API; build its NSIS installer and portable executable with `npm run dist:golast:win` from `goplauncher/`. GopLauncher is a separate desktop app for opening `.gle` project bundles; build it with `npm run dist:win`. macOS builds provide DMG and PKG installers plus a ZIP archive; Linux builds provide AppImage, DEB, and RPM packages. These desktop builds are unsigned; macOS distribution still needs Developer ID signing and notarization credentials. See [`goplauncher/README.md`](goplauncher/README.md) for details. Tagged `v*` releases build both apps with GitHub Actions. The `.gle` format is compressed and encoded, not encrypted; only open bundles you trust.
 
-The static project introduction and [Golast Dicts wiki](static/) are published separately from the web app. See [static/README.md](static/README.md) for details.
+The static project introduction and [Golast Dicts wiki](docs/) deploy to Cloudflare Pages separately from the web app. Configure the `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` repository secrets; see [docs/README.md](docs/README.md) for setup details.
 
 ## Thank Yous
 
@@ -106,7 +124,7 @@ The static project introduction and [Golast Dicts wiki](static/) are published s
 │   └── 📁 workflows/
 │       ├── ⚙️ issue-triage.yml
 │       ├── ⚙️ launcher.yml
-│       └── ⚙️ pages.yml
+│       └── ⚙️ cloudflare-pages.yml
 ├── 📁 api/
 │   ├── 📁 src/
 │   │   ├── 📄 databaseService.js
@@ -125,6 +143,13 @@ The static project introduction and [Golast Dicts wiki](static/) are published s
 │   ├── 📝 README.md
 │   ├── 📄 example.goa
 │   └── ⚡ main.cpp
+├── 📁 golast-deps/
+│   ├── 📁 contracts/     # Shared GLX and snapshot framing constants
+│   ├── 📁 goplauncher/   # Shared bounded .gle codec and tests
+│   ├── 📁 include/       # Shared native ABI version header
+│   ├── 📁 rbxadapter/    # Shared Roblox binary/XML codec adapter
+│   ├── 📁 schemas/       # GLX, Goa event, and launcher manifest schemas
+│   └── 📁 vendors/       # Optional local source snapshots
 ├── 📁 goplauncher/
 │   ├── 📁 projects/
 │   │   └── ⚙️ golast.project.json
@@ -178,7 +203,7 @@ The static project introduction and [Golast Dicts wiki](static/) are published s
 │   ├── 🐹 main.go
 │   ├── ⚡ security_api.cpp
 │   └── ⚡ security_api.h
-├── 📁 static/
+├── 📁 docs/
 │   ├── 📁 code/
 │   │   └── 📁 architecture/
 │   │       └── 🌐 index.html

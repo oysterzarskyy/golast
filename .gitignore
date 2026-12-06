@@ -26,6 +26,8 @@ api/db.json.*
 /src/golast-engine.exe
 /src/engine_tests/engine-tests.exe
 /src/build/
+/golast-deps/build/
+/golast-deps/node_modules/
 
 # Tool and OS artifacts
 .DS_Store

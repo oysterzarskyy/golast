@@ -92,6 +92,12 @@ bool World::addPart(const Part& part, std::string& error) {
         error = "Part color must be a six-digit hexadecimal color.";
         return false;
     }
+    if (!isWithin(part.roughness, 0.0f, 1.0f)
+        || !isWithin(part.metalness, 0.0f, 1.0f)
+        || !isWithin(part.clearcoat, 0.0f, 1.0f)) {
+        error = "Part PBR values must be between 0 and 1.";
+        return false;
+    }
 
     parts_.push_back(part);
     return true;

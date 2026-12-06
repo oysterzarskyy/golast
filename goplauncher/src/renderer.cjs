@@ -46,6 +46,12 @@ async function selectProject(filePath) {
     folderButton.disabled = false
     notify('Project bundle decoded and ready.')
   } catch (error) {
+    selectedPath = null
+    projectName.textContent = 'No project selected'
+    projectPath.textContent = 'Browse for a .gle file or open one with GopLauncher.'
+    taskList.replaceChildren()
+    launchButton.disabled = true
+    folderButton.disabled = true
     notify(error.message || 'Could not open this project bundle.', true)
   }
 }

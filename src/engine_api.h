@@ -51,6 +51,15 @@ GOLAST_ENGINE_API int golast_engine_add_part(
     char* error_message,
     size_t error_capacity
 );
+GOLAST_ENGINE_API int golast_engine_add_part_material(
+    GolastEngine* engine,
+    const GolastPartInput* part,
+    float roughness,
+    float metalness,
+    float clearcoat,
+    char* error_message,
+    size_t error_capacity
+);
 GOLAST_ENGINE_API size_t golast_engine_part_count(const GolastEngine* engine);
 GOLAST_ENGINE_API int golast_engine_get_bounds(const GolastEngine* engine, GolastBounds* bounds);
 GOLAST_ENGINE_API int golast_engine_contains_point(const GolastEngine* engine, float x, float y, float z);

@@ -33,6 +33,7 @@ import (
 	"os"
 	"unsafe"
 
+	"golast/engine/pkg/assets"
 	"golast/engine/pkg/goa"
 )
 
@@ -47,6 +48,9 @@ type scenePart struct {
 	ScaleY float64 `json:"scaleY"`
 	ScaleZ float64 `json:"scaleZ"`
 	Color  string  `json:"color"`
+	Roughness *float64 `json:"roughness"`
+	Metalness *float64 `json:"metalness"`
+	Clearcoat *float64 `json:"clearcoat"`
 }
 
 type worldBounds struct {
@@ -71,9 +75,31 @@ func run() error {
 	scenePath := flag.String("scene", "-", "path to a JSON scene array, or - to read stdin")
 	scriptPath := flag.String("script", "", "path to a Goa script to execute")
 	dialectName := flag.String("dialect", "luau", "script dialect: lua55 or luau")
+	convertInput := flag.String("convert", "", "convert an .rbxm/.rbxl/.rbxmx/.rbxlx file to a GLX container")
+	exportInput := flag.String("export", "", "export a .glxm/.glxl/.glxmx container to Roblox format")
+	outputPath := flag.String("output", "", "destination path used with --convert or --export")
 	flag.Parse()
 	if flag.NArg() != 0 {
 		return errors.New("unexpected positional arguments; use --scene or --script")
+	}
+
+	if *convertInput != "" || *exportInput != "" {
+		if *convertInput != "" && *exportInput != "" {
+			return errors.New("--convert and --export cannot be used together")
+		}
+		if *outputPath == "" {
+			return errors.New("--output is required with --convert or --export")
+		}
+		if *scenePath != "-" || *scriptPath != "" {
+			return errors.New("asset conversion cannot be combined with --scene or --script")
+		}
+		if *convertInput != "" {
+			return assets.Convert(*convertInput, *outputPath)
+		}
+		return assets.Export(*exportInput, *outputPath)
+	}
+	if *outputPath != "" {
+		return errors.New("--output requires --convert or --export")
 	}
 
 	if *scriptPath != "" {
@@ -136,7 +162,7 @@ func run() error {
 	}
 
 	summary := sceneSummary{
-		EngineVersion: "0.1.0",
+		EngineVersion: "1.0.0",
 		PartCount:     int(C.golast_engine_part_count(engine)),
 	}
 	var bounds C.GolastBounds
@@ -193,8 +219,29 @@ func addPart(engine *C.GolastEngine, part scenePart) error {
 		scale_z: C.float(part.ScaleZ),
 		color:   color,
 	}
+	roughness, metalness, clearcoat := 0.72, 0.0, 0.0
+	if part.Shape == "sphere" {
+		roughness, metalness, clearcoat = 0.48, 0.08, 0.08
+	}
+	if part.Roughness != nil {
+		roughness = *part.Roughness
+	}
+	if part.Metalness != nil {
+		metalness = *part.Metalness
+	}
+	if part.Clearcoat != nil {
+		clearcoat = *part.Clearcoat
+	}
 	var errorMessage [256]C.char
-	if C.golast_engine_add_part(engine, &input, &errorMessage[0], C.size_t(len(errorMessage))) == 0 {
+	if C.golast_engine_add_part_material(
+		engine,
+		&input,
+		C.float(roughness),
+		C.float(metalness),
+		C.float(clearcoat),
+		&errorMessage[0],
+		C.size_t(len(errorMessage)),
+	) == 0 {
 		return errors.New(C.GoString(&errorMessage[0]))
 	}
 	return nil

@@ -31,6 +31,10 @@
     {
       "from": "../src/build/install/engine",
       "to": "engine"
+    },
+    {
+      "from": "../golast-deps/goplauncher/project-bundle.cjs",
+      "to": "golast-deps/goplauncher/project-bundle.cjs"
     }
   ],
   "win": {

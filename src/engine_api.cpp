@@ -39,9 +39,12 @@ extern "C" void golast_engine_destroy(GolastEngine* engine) {
     delete engine;
 }
 
-extern "C" int golast_engine_add_part(
+extern "C" int golast_engine_add_part_material(
     GolastEngine* engine,
     const GolastPartInput* input,
+    float roughness,
+    float metalness,
+    float clearcoat,
     char* errorMessage,
     size_t errorCapacity
 ) {
@@ -73,6 +76,9 @@ extern "C" int golast_engine_add_part(
             input->scale_y,
             input->scale_z,
             input->color,
+            roughness,
+            metalness,
+            clearcoat,
         };
         std::string error;
         if (!engine->world.addPart(part, error)) {
@@ -84,6 +90,23 @@ extern "C" int golast_engine_add_part(
         writeError(errorMessage, errorCapacity, error.what());
         return 0;
     }
+}
+
+extern "C" int golast_engine_add_part(
+    GolastEngine* engine,
+    const GolastPartInput* input,
+    char* errorMessage,
+    size_t errorCapacity
+) {
+    return golast_engine_add_part_material(
+        engine,
+        input,
+        0.72f,
+        0.0f,
+        0.0f,
+        errorMessage,
+        errorCapacity
+    );
 }
 
 extern "C" size_t golast_engine_part_count(const GolastEngine* engine) {

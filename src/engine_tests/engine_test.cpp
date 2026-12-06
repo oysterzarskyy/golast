@@ -66,6 +66,24 @@ void rejectsInvalidAndDuplicateParts() {
     assert(!world.addPart(block("same", 2.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f), error));
 }
 
+void validatesAndStoresPbrMaterialValues() {
+    Golast::World world;
+    std::string error;
+    auto materialPart = block("pbr-part", 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
+    materialPart.roughness = 0.15f;
+    materialPart.metalness = 0.8f;
+    materialPart.clearcoat = 0.6f;
+    assert(world.addPart(materialPart, error));
+    assert(world.parts()[0].roughness == 0.15f);
+    assert(world.parts()[0].metalness == 0.8f);
+    assert(world.parts()[0].clearcoat == 0.6f);
+
+    materialPart.id = "invalid-pbr";
+    materialPart.roughness = 1.01f;
+    assert(!world.addPart(materialPart, error));
+    assert(error == "Part PBR values must be between 0 and 1.");
+}
+
 void cApiExposesTheNativeWorld() {
     GolastEngine* engine = golast_engine_create();
     assert(engine != nullptr);
@@ -92,6 +110,28 @@ void cApiExposesTheNativeWorld() {
     assert(bounds.min_x == 0.0f && bounds.max_x == 2.0f);
     assert(bounds.min_y == 0.0f && bounds.max_y == 4.0f);
     assert(bounds.min_z == 0.0f && bounds.max_z == 6.0f);
+    const GolastPartInput materialPart{
+        "bridge-material",
+        "Bridge material",
+        "block",
+        1.0f,
+        2.0f,
+        3.0f,
+        2.0f,
+        4.0f,
+        6.0f,
+        "#65aadd",
+    };
+    assert(golast_engine_add_part_material(
+        engine,
+        &materialPart,
+        0.2f,
+        0.7f,
+        0.4f,
+        error,
+        sizeof(error)
+    ) == 1);
+    assert(golast_engine_part_count(engine) == 2);
     golast_engine_destroy(engine);
 }
 
@@ -125,6 +165,7 @@ void golastApiExposesStudioDetails() {
 int main() {
     checksWorldBoundsAndPointQueries();
     rejectsInvalidAndDuplicateParts();
+    validatesAndStoresPbrMaterialValues();
     cApiExposesTheNativeWorld();
     golastApiExposesStudioDetails();
 }

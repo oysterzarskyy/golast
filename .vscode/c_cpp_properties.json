@@ -6,7 +6,9 @@
                 "${workspaceFolder}/**",
                 "${workspaceFolder}/src/include",
                 "${workspaceFolder}/src",
+                "${workspaceFolder}/golast-deps/include",
                 "${workspaceFolder}/vendors/lua_5.5.1/src",
+                "${workspaceFolder}/golast-deps/vendors",
                 "${workspaceFolder}/src/build/_deps/luau-src/VM/include",
                 "${workspaceFolder}/src/build/_deps/luau-src/Compiler/include"
             ],

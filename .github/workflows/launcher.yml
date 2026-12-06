@@ -20,6 +20,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: launcher-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -30,6 +34,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            api/package-lock.json
       - name: Install web dependencies
         run: npm ci --prefix web
       - name: Lint web client
@@ -42,6 +50,14 @@ jobs:
         run: npm ci --prefix api
       - name: Check API
         run: npm run build --prefix api
+      - name: Save shared web and API runtime
+        uses: actions/upload-artifact@v4
+        with:
+          name: golast-web-api-runtime
+          path: |
+            web/dist/
+            api/node_modules/
+          retention-days: 1
 
   windows:
     needs: validate
@@ -52,6 +68,10 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Restore shared web and API runtime
+        uses: actions/download-artifact@v4
+        with:
+          name: golast-web-api-runtime
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -67,7 +87,7 @@ jobs:
       - name: Build Windows installer and portable app
         run: npm run dist:win
       - name: Build Golast desktop installer and portable app
-        run: npm run dist:golast:win
+        run: npm run dist:golast:win:ci
       - name: Upload Windows executables
         uses: actions/upload-artifact@v4
         with:
@@ -88,6 +108,10 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Restore shared web and API runtime
+        uses: actions/download-artifact@v4
+        with:
+          name: golast-web-api-runtime
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -99,7 +123,7 @@ jobs:
       - name: Check launcher source
         run: npm run check
       - name: Build Golast macOS installers and archive
-        run: npm run dist:golast:mac
+        run: npm run dist:golast:mac:ci
       - name: Upload macOS packages
         uses: actions/upload-artifact@v4
         with:
@@ -120,6 +144,10 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Restore shared web and API runtime
+        uses: actions/download-artifact@v4
+        with:
+          name: golast-web-api-runtime
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -128,12 +156,10 @@ jobs:
           cache-dependency-path: goplauncher/package-lock.json
       - name: Install dependencies
         run: npm ci
-      - name: Install RPM packaging tools
-        run: sudo apt-get update && sudo apt-get install --yes rpm
       - name: Check launcher source
         run: npm run check
       - name: Build Golast Linux packages
-        run: npm run dist:golast:linux
+        run: npm run dist:golast:linux:ci
       - name: Upload Linux packages
         uses: actions/upload-artifact@v4
         with:

@@ -23,6 +23,9 @@ struct Part {
     float scaleY;
     float scaleZ;
     std::string color;
+    float roughness{0.72f};
+    float metalness{0.0f};
+    float clearcoat{0.0f};
 };
 
 struct Bounds {

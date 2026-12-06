@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <deque>
 #include <mutex>
 #include <new>
 
@@ -24,6 +25,10 @@ void writeError(char* destination, size_t capacity, const char* message) {
 }
 
 } // namespace
+
+extern "C" unsigned int goa_api_version(void) {
+    return GOLAST_GOA_API_VERSION;
+}
 
 extern "C" GoaVM* goa_vm_create(GoaDialect dialect) {
     void* backend = nullptr;
@@ -72,4 +77,19 @@ extern "C" int goa_vm_run(
         return goa_lua55_run(vm->backend, source, sourceLength, errorMessage, errorCapacity);
     }
     return goa_luau_run(vm->backend, source, sourceLength, errorMessage, errorCapacity);
+}
+
+extern "C" int goa_vm_pop_event(
+    GoaVM* vm,
+    char* eventName,
+    size_t eventNameCapacity,
+    char* payload,
+    size_t payloadCapacity
+) {
+    if (vm == nullptr || eventName == nullptr || payload == nullptr) return -1;
+    std::lock_guard<std::mutex> lock(vm->mutex);
+    if (vm->dialect == GOA_DIALECT_LUA55) {
+        return goa_lua55_pop_event(vm->backend, eventName, eventNameCapacity, payload, payloadCapacity);
+    }
+    return goa_luau_pop_event(vm->backend, eventName, eventNameCapacity, payload, payloadCapacity);
 }

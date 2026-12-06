@@ -2,6 +2,8 @@ use std::ffi::{c_char, CStr, CString};
 use std::fmt;
 use std::ptr::NonNull;
 
+include!(concat!(env!("OUT_DIR"), "/goa_api_version.rs"));
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub enum Dialect {
@@ -15,6 +17,7 @@ struct GoaVM {
 }
 
 extern "C" {
+    fn goa_api_version() -> u32;
     fn goa_vm_create(dialect: Dialect) -> *mut GoaVM;
     fn goa_vm_destroy(vm: *mut GoaVM);
     fn goa_vm_run(
@@ -43,6 +46,11 @@ impl std::error::Error for GoaError {}
 
 impl VM {
     pub fn new(dialect: Dialect) -> Result<Self, GoaError> {
+        if unsafe { goa_api_version() } != API_VERSION {
+            return Err(GoaError(
+                "Goa native API version does not match the shared dependency contract".into(),
+            ));
+        }
         let handle = NonNull::new(unsafe { goa_vm_create(dialect) })
             .ok_or_else(|| GoaError("could not create Goa VM".into()))?;
         Ok(Self { handle })

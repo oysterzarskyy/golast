@@ -1,3 +1,11 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --golast-header: #0074bd;
+  --golast-play: #00b06f;
+  --golast-studio-panel: #2b2d30;
+  --golast-studio-viewport: #232527;
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", sans-serif;
+}

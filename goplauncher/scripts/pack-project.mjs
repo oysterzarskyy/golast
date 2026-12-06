@@ -1,6 +1,6 @@
-import { deflateRawSync } from 'node:zlib'
 import { readFile, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
+import projectBundle from '../../golast-deps/goplauncher/project-bundle.cjs'
 
 const [, , sourceArgument, outputArgument] = process.argv
 if (!sourceArgument || !outputArgument) {
@@ -10,7 +10,7 @@ if (!sourceArgument || !outputArgument) {
   const sourcePath = resolve(sourceArgument)
   const outputPath = resolve(outputArgument)
   const project = JSON.parse(await readFile(sourcePath, 'utf8'))
-  const packed = `GOPL1.${deflateRawSync(Buffer.from(JSON.stringify(project))).toString('base64url')}\n`
+  const packed = projectBundle.encodeProjectBundle(project, dirname(outputPath))
   await writeFile(outputPath, packed, 'utf8')
   console.log(`Packed ${project.name} -> ${outputPath} (${Buffer.byteLength(packed)} bytes)`)
 }

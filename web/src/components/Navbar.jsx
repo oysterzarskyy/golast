@@ -64,7 +64,7 @@ export default function Navbar({ onMenuClick, onThemeToggle, theme }) {
           <button aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} className="hidden size-9 place-items-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 sm:grid" onClick={onThemeToggle} type="button">
             {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
           </button>
-          <button aria-label="Notifications" className="hidden size-9 place-items-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 sm:grid" type="button"><Bell size={17} /></button>
+          <Link aria-label="Notifications" className="hidden size-9 place-items-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 sm:grid" to="/notifications"><Bell size={17} /></Link>
           {user ? (
             <div className="flex items-center gap-1">
               <Link aria-label={`${user.username} profile`} className="grid size-8 place-items-center rounded-full text-white" style={{ backgroundColor: user.avatarColor || '#38bdf8' }} to="/profile"><UserRound size={16} /></Link>

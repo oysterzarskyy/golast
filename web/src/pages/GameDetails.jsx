@@ -10,12 +10,14 @@ function formatPlayers(value = 0) {
 
 export default function GameDetails() {
   const { id } = useParams()
-  const { user, token } = useAuth()
+  const { user, token, setUser } = useAuth()
   const navigate = useNavigate()
   const [game, setGame] = useState(null)
   const [loadedId, setLoadedId] = useState(null)
   const [error, setError] = useState('')
   const [liking, setLiking] = useState(false)
+  const [forking, setForking] = useState(false)
+  const [forkedGame, setForkedGame] = useState(null)
   const [launching, setLaunching] = useState(false)
   const [launch, setLaunch] = useState(null)
   const [copied, setCopied] = useState(false)
@@ -54,6 +56,25 @@ export default function GameDetails() {
       setError(requestError.message)
     } finally {
       setLiking(false)
+    }
+  }
+
+  async function handleFork() {
+    if (!user) {
+      navigate(`/auth?returnTo=${encodeURIComponent(`/games/${id}`)}`)
+      return
+    }
+    setForking(true)
+    setError('')
+    setForkedGame(null)
+    try {
+      const result = await apiRequest(`/games/${encodeURIComponent(id)}/fork`, { method: 'POST', token })
+      setUser(result.user)
+      setForkedGame({ game: result.game, awardedBadge: result.awardedBadge })
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setForking(false)
     }
   }
 
@@ -153,6 +174,14 @@ export default function GameDetails() {
               <button className={`mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-xl border text-sm font-bold transition disabled:opacity-60 ${game.likedByMe ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300' : 'border-white/8 bg-zinc-900 text-zinc-300 hover:bg-zinc-800'}`} disabled={liking} onClick={handleLike} type="button">
                 <ThumbsUp size={16} />{liking ? 'Saving…' : game.likedByMe ? 'Liked' : 'Like'} <span className="text-zinc-500">{game.likes}</span>
               </button>
+              <button className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/8 bg-zinc-900 text-sm font-bold text-zinc-300 transition hover:bg-zinc-800 disabled:opacity-60" disabled={forking} onClick={handleFork} type="button">
+                {forking ? <LoaderCircle className="animate-spin" size={16} /> : <Copy size={16} />}{forking ? 'Forking…' : 'Fork world'}
+              </button>
+              {forkedGame && <p className="mt-2 rounded-lg border border-emerald-400/20 bg-emerald-400/10 p-2.5 text-[11px] leading-relaxed text-emerald-200" role="status">
+                {forkedGame.awardedBadge ? 'Fork published. You earned the World Forker badge. ' : 'Another fork published. '}
+                <Link className="font-bold underline" to={`/games/${forkedGame.game.id}`}>Open your fork</Link>
+              </p>}
+              {game.forkedFrom && <p className="mt-3 text-[10px] text-zinc-500">Forked from <Link className="font-semibold text-sky-300 hover:text-sky-200" to={`/games/${game.forkedFrom.id}`}>{game.forkedFrom.title}</Link></p>}
               <div className="mt-5 border-t border-white/6 pt-4">
                 <h3 className="flex items-center gap-2 text-sm font-bold text-white"><Server className="text-zinc-400" size={16} /> Servers</h3>
                 <p className="mt-2 text-xs leading-relaxed text-zinc-500">Server browser coming soon. Join the experience to play with the community.</p>

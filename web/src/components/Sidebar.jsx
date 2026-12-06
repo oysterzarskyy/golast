@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Backpack, Box, Home, MessageCircle, Shirt, UserRound, UsersRound, X } from 'lucide-react'
+import { Activity, ArrowLeftRight, Backpack, Bell, Box, Home, MessageCircle, Shirt, UserRound, UsersRound, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 const items = [
@@ -7,6 +7,9 @@ const items = [
   { label: 'Profile', to: '/profile', icon: UserRound },
   { label: 'Messages', to: '/messages', icon: MessageCircle },
   { label: 'Friends', to: '/friends', icon: UsersRound },
+  { label: 'Groups', to: '/groups', icon: UsersRound },
+  { label: 'Activity', to: '/activity', icon: Activity },
+  { label: 'Notifications', to: '/notifications', icon: Bell },
   { label: 'Avatar', to: '/avatar', icon: Shirt },
   { label: 'Inventory', to: '/inventory', icon: Backpack },
   { label: 'Trade', to: '/trade', icon: ArrowLeftRight },
