@@ -51,7 +51,7 @@ jobs:
       - name: Check API
         run: npm run build --prefix api
       - name: Save shared web and API runtime
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: golast-web-api-runtime
           path: |
@@ -89,7 +89,7 @@ jobs:
       - name: Build Golast desktop installer and portable app
         run: npm run dist:golast:win:ci
       - name: Upload Windows executables
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Golast-Windows-${{ github.run_number }}
           path: |
@@ -125,7 +125,7 @@ jobs:
       - name: Build Golast macOS installers and archive
         run: npm run dist:golast:mac:ci
       - name: Upload macOS packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Golast-macOS-${{ github.run_number }}
           path: |
@@ -161,7 +161,7 @@ jobs:
       - name: Build Golast Linux packages
         run: npm run dist:golast:linux:ci
       - name: Upload Linux packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Golast-Linux-${{ github.run_number }}
           path: |
