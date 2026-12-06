@@ -1,14 +1,26 @@
-import { useMemo, useState } from 'react'
-import { ArrowLeft, Box, Circle, Copy, Eye, LoaderCircle, Play, Plus, Rocket, Trash2, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { ArrowLeft, Box, Circle, Code2, Copy, Eye, LoaderCircle, Play, Plus, Rocket, Trash2, X } from 'lucide-react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth.js'
 import { apiRequest } from '../lib/api.js'
 import SceneViewport from '../components/SceneViewport.jsx'
 import { createTemplateParts, getExperienceTemplate } from '../data/experienceTemplates.js'
 
+const StudioScriptEditor = lazy(() => import('../components/StudioScriptEditor.jsx'))
+
 const genres = ['Adventure', 'Building', 'Obby', 'Racing', 'Roleplay', 'Simulator', 'Strategy', 'Other']
 
 const initialForm = { title: 'Untitled World', description: 'A new world made in Golast Studio.', genre: 'Building', thumbnailUrl: '' }
+const scriptStorageKey = 'golast-studio-script-v1'
+const initialScript = '-- Goa script draft\nprint("Welcome to Goa in Golast Studio")\n'
+
+function loadScriptDraft() {
+  try {
+    return { source: window.localStorage.getItem(scriptStorageKey) ?? initialScript, error: '' }
+  } catch {
+    return { source: initialScript, error: 'Browser storage is unavailable; this draft will only last for this session.' }
+  }
+}
 
 function createPart(shape, count) {
   return {
@@ -40,7 +52,25 @@ export default function Studio() {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [playtesting, setPlaytesting] = useState(false)
+  const [workspace, setWorkspace] = useState('world')
+  const [scriptDialect, setScriptDialect] = useState('luau')
+  const [scriptDraft, setScriptDraft] = useState(loadScriptDraft)
   const selectedPart = useMemo(() => parts.find((part) => part.id === selectedId) ?? null, [parts, selectedId])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem(scriptStorageKey, scriptDraft.source)
+        setScriptDraft((current) => current.error ? { ...current, error: '' } : current)
+      } catch {
+        setScriptDraft((current) => ({
+          ...current,
+          error: 'Could not save this draft on the device; it will only last for this session.',
+        }))
+      }
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [scriptDraft.source])
 
   if (loading) return <main className="flex min-w-0 flex-1 items-center justify-center text-zinc-400">Loading your account…</main>
   if (!user) return <Navigate replace to="/auth?returnTo=%2Fstudio" />
@@ -72,6 +102,10 @@ export default function Studio() {
     setSelectedId(nextParts[0]?.id ?? '')
   }
 
+  function updateScript(source) {
+    setScriptDraft((current) => ({ ...current, source }))
+  }
+
   async function publishExperience(event) {
     event.preventDefault()
     setError('')
@@ -96,7 +130,7 @@ export default function Studio() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link aria-label="Back to discover" className="grid size-9 place-items-center rounded-lg border border-white/8 bg-zinc-900 text-zinc-300 hover:bg-zinc-800" to="/"><ArrowLeft size={17} /></Link>
-            <div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-emerald-300">{template.name}</p><h1 className="text-lg font-extrabold text-white">World Builder</h1></div>
+            <div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-emerald-300">Official Golast Studio</p><h1 className="text-lg font-extrabold text-white">Studio <span className="text-xs font-medium text-zinc-500">· {template.name}</span></h1></div>
           </div>
           <div className="flex flex-wrap gap-2">
             <button className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 bg-zinc-900 px-3 text-xs font-bold text-zinc-200 hover:bg-zinc-800" onClick={() => setPlaytesting(true)} type="button"><Play fill="currentColor" size={14} /> Playtest</button>
@@ -124,16 +158,32 @@ export default function Studio() {
             </div>
           </aside>
 
-          <section aria-label="3D world editor" className="flex min-h-[400px] flex-col bg-[#111519]">
+          <section aria-label={workspace === 'world' ? 'Studio workspace' : 'Goa script workspace'} className="flex min-h-[400px] flex-col bg-[#111519]">
             <div className="flex h-10 items-center justify-between border-b border-white/8 px-3">
-              <div className="flex items-center gap-1"><span className="rounded-md bg-white/5 px-2 py-1 text-[10px] font-bold text-zinc-300">World</span><span className="px-2 py-1 text-[10px] text-zinc-600">View</span></div>
-              <div className="flex gap-1">
+              <div aria-label="Studio workspace" className="flex items-center gap-1" role="group">
+                <button aria-pressed={workspace === 'world'} className={`rounded-md px-2 py-1 text-[10px] font-bold ${workspace === 'world' ? 'bg-white/10 text-zinc-200' : 'text-zinc-500 hover:text-zinc-300'}`} onClick={() => setWorkspace('world')} type="button"><Eye className="mr-1 inline" size={12} />World</button>
+                <button aria-pressed={workspace === 'script'} className={`rounded-md px-2 py-1 text-[10px] font-bold ${workspace === 'script' ? 'bg-white/10 text-zinc-200' : 'text-zinc-500 hover:text-zinc-300'}`} onClick={() => setWorkspace('script')} type="button"><Code2 className="mr-1 inline" size={12} />Script</button>
+              </div>
+              {workspace === 'world' && <div className="flex gap-1">
                 <button aria-label="Duplicate selected object" className="grid size-7 place-items-center rounded text-zinc-400 hover:bg-white/5 hover:text-white disabled:opacity-40" disabled={!selectedPart || parts.length >= 100} onClick={duplicatePart} type="button"><Copy size={14} /></button>
                 <button aria-label="Delete selected object" className="grid size-7 place-items-center rounded text-zinc-400 hover:bg-red-400/10 hover:text-red-300 disabled:opacity-40" disabled={!selectedPart} onClick={deletePart} type="button"><Trash2 size={14} /></button>
-              </div>
+              </div>}
+              {workspace === 'script' && <span className="pr-1 text-[10px] text-zinc-600">Editor only</span>}
             </div>
-            <SceneViewport className="min-h-[400px] flex-1" onSelect={setSelectedId} parts={parts} selectedId={selectedId} />
-            <div className="flex h-8 items-center justify-between border-t border-white/8 px-3 text-[10px] text-zinc-600"><span>Golast scene preview</span><span>Drag to orbit · Scroll to zoom</span></div>
+            {workspace === 'world' ? <>
+              <SceneViewport className="min-h-[400px] flex-1" onSelect={setSelectedId} parts={parts} selectedId={selectedId} />
+              <div className="flex h-8 items-center justify-between border-t border-white/8 px-3 text-[10px] text-zinc-600"><span>Golast scene preview</span><span>Drag to orbit · Scroll to zoom</span></div>
+            </> : (
+              <Suspense fallback={<div className="grid min-h-[400px] flex-1 place-items-center text-xs text-zinc-500">Loading Goa editor…</div>}>
+                <StudioScriptEditor
+                  dialect={scriptDialect}
+                  onChange={updateScript}
+                  onDialectChange={setScriptDialect}
+                  storageError={scriptDraft.error}
+                  value={scriptDraft.source}
+                />
+              </Suspense>
+            )}
           </section>
 
           <aside className="border-t border-white/8 bg-[#191c1f] p-4 lg:border-l lg:border-t-0">

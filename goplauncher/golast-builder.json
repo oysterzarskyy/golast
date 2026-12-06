@@ -37,14 +37,18 @@
     "target": ["nsis", "portable"]
   },
   "mac": {
-    "target": ["dmg", "zip"]
+    "target": ["dmg", "pkg", "zip"]
   },
   "linux": {
-    "target": ["AppImage", "deb"],
+    "target": ["AppImage", "deb", "rpm"],
     "category": "Game"
   },
   "nsis": {
-    "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"
+    "artifactName": "${productName}-Setup-${version}-${arch}.${ext}",
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true
   },
   "portable": {
     "artifactName": "${productName}-Portable-${version}-${arch}.${ext}"

@@ -72,7 +72,7 @@ The `goa` archive contains the common API and Lua 5.5 backend; its CMake target 
 
 ## Golast Web App and Studio
 
-The React/Three.js web client is the browser play experience and Studio preview. Studio renders through WebGL with generated surface textures, surface detail, and soft shadows. Shader FFlags are an allowlisted set of boolean build-time options: `VITE_FFLAG_STUDIO_SHADER_BUMP_MAPS` toggles the existing procedural bump maps, and `VITE_FFLAG_STUDIO_SHADER_DIAGNOSTICS` controls Three.js shader compile diagnostics. They never accept or evaluate shader source. New installs start without seeded demo games: choose **Create** to pick an editable blank-world, parkour, island, or space template and publish your own experience. Existing saved experiences are preserved.
+The React/Three.js web client is the browser play experience and Studio preview. Official Golast Studio renders through WebGL with generated surface textures, surface detail, and soft shadows. Its Monaco-based Goa editor keeps local drafts on the device; drafts are not executed or included when publishing a world. Shader FFlags are an allowlisted set of boolean build-time options: `VITE_FFLAG_STUDIO_SHADER_BUMP_MAPS` toggles the existing procedural bump maps, and `VITE_FFLAG_STUDIO_SHADER_DIAGNOSTICS` controls Three.js shader compile diagnostics. They never accept or evaluate shader source. New installs start without seeded demo games: choose **Studio** to pick an editable blank-world, parkour, island, or space template and publish your own experience. Existing saved experiences are preserved.
 
 The separate Fastify API in `api/` handles web accounts and experience listings; it is not the native engine. For local development, run `npm ci` and `npm run dev` from `api/` after creating `api/.env` with a `JWT_SECRET` of at least 32 characters. In a second terminal, run the web client from `web/` with `npm ci` and `npm run dev`.
 
@@ -88,7 +88,7 @@ Open `http://localhost:4000`. Compose persists account and experience data in th
 
 ## GopLauncher
 
-Golast Desktop is a Windows app containing the React client and its local API; build its installer and portable executable with `npm run dist:golast:win` from `goplauncher/`. GopLauncher is a separate desktop app for opening `.gle` project bundles; build it with `npm run dist:win`. See [`goplauncher/README.md`](goplauncher/README.md) for details. Tagged `v*` releases build both apps with GitHub Actions. The `.gle` format is compressed and encoded, not encrypted; only open bundles you trust.
+Golast Desktop is a Windows app containing the React client and its local API; build its NSIS installer and portable executable with `npm run dist:golast:win` from `goplauncher/`. GopLauncher is a separate desktop app for opening `.gle` project bundles; build it with `npm run dist:win`. macOS builds provide DMG and PKG installers plus a ZIP archive; Linux builds provide AppImage, DEB, and RPM packages. These desktop builds are unsigned; macOS distribution still needs Developer ID signing and notarization credentials. See [`goplauncher/README.md`](goplauncher/README.md) for details. Tagged `v*` releases build both apps with GitHub Actions. The `.gle` format is compressed and encoded, not encrypted; only open bundles you trust.
 
 The static project introduction and [Golast Dicts wiki](static/) are published separately from the web app. See [static/README.md](static/README.md) for details.
 

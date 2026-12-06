@@ -52,6 +52,8 @@ add_library(goa_lua55_objects OBJECT
     goa_lua55_backend.cpp
 )
 target_include_directories(goa_lua55_objects PRIVATE "${GOA_LUA_SOURCE_DIR}")
+# Lua 5.5 and Luau both define lua_ident; keep Lua's copy namespaced.
+target_compile_definitions(goa_lua55_objects PRIVATE lua_ident=goa_lua55_ident)
 if(APPLE)
     target_compile_definitions(goa_lua55_objects PRIVATE LUA_USE_MACOSX)
 elseif(UNIX)

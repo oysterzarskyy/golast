@@ -14,8 +14,8 @@
     "dist:golast:win": "npm run build:native && npm ci --prefix ../web && npm run build --prefix ../web && npm ci --omit=dev --prefix ../api && electron-builder --config golast-builder.json --win nsis portable",
     "dist:mac": "electron-builder --mac",
     "dist:linux": "electron-builder --linux",
-    "dist:golast:mac": "npm run build:native && npm ci --prefix ../web && npm run build --prefix ../web && npm ci --omit=dev --prefix ../api && electron-builder --config golast-builder.json --mac dmg zip",
-    "dist:golast:linux": "npm run build:native && npm ci --prefix ../web && npm run build --prefix ../web && npm ci --omit=dev --prefix ../api && electron-builder --config golast-builder.json --linux AppImage deb"
+    "dist:golast:mac": "npm run build:native && npm ci --prefix ../web && npm run build --prefix ../web && npm ci --omit=dev --prefix ../api && electron-builder --config golast-builder.json --mac dmg pkg zip",
+    "dist:golast:linux": "npm run build:native && npm ci --prefix ../web && npm run build --prefix ../web && npm ci --omit=dev --prefix ../api && electron-builder --config golast-builder.json --linux AppImage deb rpm"
   },
   "devDependencies": {
     "electron": "^45.6.1",
@@ -39,13 +39,15 @@
     "mac": {
       "target": [
         "dmg",
+        "pkg",
         "zip"
       ]
     },
     "linux": {
       "target": [
         "AppImage",
-        "deb"
+        "deb",
+        "rpm"
       ],
       "category": "Game"
     },
@@ -53,7 +55,11 @@
       "target": ["nsis", "portable"]
     },
     "nsis": {
-      "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"
+      "artifactName": "${productName}-Setup-${version}-${arch}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
     },
     "portable": {
       "artifactName": "${productName}-Portable-${version}-${arch}.${ext}"
