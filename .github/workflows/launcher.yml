@@ -69,7 +69,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
       - name: Restore shared web and API runtime
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: golast-web-api-runtime
       - name: Set up Node.js
@@ -109,7 +109,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
       - name: Restore shared web and API runtime
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: golast-web-api-runtime
       - name: Set up Node.js
@@ -145,7 +145,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
       - name: Restore shared web and API runtime
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: golast-web-api-runtime
       - name: Set up Node.js
@@ -179,19 +179,19 @@ jobs:
       contents: write
     steps:
       - name: Download Windows executables
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: Golast-Windows-${{ github.run_number }}
           path: release-assets
           merge-multiple: true
       - name: Download macOS packages
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: Golast-macOS-${{ github.run_number }}
           path: release-assets
           merge-multiple: true
       - name: Download Linux packages
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: Golast-Linux-${{ github.run_number }}
           path: release-assets
