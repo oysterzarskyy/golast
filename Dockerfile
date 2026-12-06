@@ -1,4 +1,4 @@
-FROM node:22-alpine AS web-build
+FROM node:25-alpine AS web-build
 
 WORKDIR /app/web
 COPY web/package.json web/package-lock.json ./
@@ -6,13 +6,13 @@ RUN npm ci
 COPY web/ ./
 RUN npm run build
 
-FROM node:22-alpine AS api-dependencies
+FROM node:25-alpine AS api-dependencies
 
 WORKDIR /app/api
 COPY api/package.json api/package-lock.json ./
 RUN npm ci --omit=dev
 
-FROM node:22-alpine AS runtime
+FROM node:25-alpine AS runtime
 
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
