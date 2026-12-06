@@ -1,0 +1,52 @@
+{
+  "appId": "dev.golast.desktop",
+  "productName": "Golast",
+  "directories": {
+    "output": "dist-golast"
+  },
+  "files": [
+    "src/golast-main.cjs",
+    "package.json"
+  ],
+  "extraMetadata": {
+    "main": "src/golast-main.cjs"
+  },
+  "extraResources": [
+    {
+      "from": "../api/package.json",
+      "to": "api/package.json"
+    },
+    {
+      "from": "../api/src",
+      "to": "api/src"
+    },
+    {
+      "from": "../api/node_modules",
+      "to": "api/node_modules"
+    },
+    {
+      "from": "../web/dist",
+      "to": "web"
+    },
+    {
+      "from": "../src/build/install/engine",
+      "to": "engine"
+    }
+  ],
+  "win": {
+    "target": ["nsis", "portable"]
+  },
+  "mac": {
+    "target": ["dmg", "zip"]
+  },
+  "linux": {
+    "target": ["AppImage", "deb"],
+    "category": "Game"
+  },
+  "nsis": {
+    "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"
+  },
+  "portable": {
+    "artifactName": "${productName}-Portable-${version}-${arch}.${ext}"
+  }
+}

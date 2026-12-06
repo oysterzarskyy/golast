@@ -1,0 +1,233 @@
+/* ================================================================= *
+ * 2018 Classic Roblox Home Page Styles (`home.css`)                 *
+ * Pairs with your `index.css` global tokens & Source Sans Pro font  *
+ * ================================================================= */
+
+/* Top Navigation Bar (Classic Blue Header) */
+.rbx-header {
+  background-color: var(--rbx-blue);
+  color: #ffffff;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.rbx-header-left, .rbx-header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.rbx-logo {
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.rbx-search-bar {
+  display: flex;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--rbx-radius);
+  padding: 4px 10px;
+  width: 260px;
+}
+
+.rbx-search-bar input {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 14px;
+  padding: 4px;
+  width: 100%;
+  outline: none;
+}
+
+.rbx-search-bar input::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.rbx-nav-icon-btn {
+  background: transparent;
+  color: #ffffff;
+  border: none;
+  padding: 6px;
+  cursor: pointer;
+  border-radius: var(--rbx-radius);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: background-color 0.15s;
+}
+
+.rbx-nav-icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.rbx-robux-pill {
+  background-color: rgba(0, 0, 0, 0.2);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Main App Layout (Sidebar + Content Grid) */
+.rbx-app-body {
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .rbx-app-body {
+    grid-template-columns: 1fr;
+  }
+  .rbx-sidebar {
+    display: none;
+  }
+}
+
+/* Left Sidebar Navigation */
+.rbx-sidebar {
+  background-color: var(--rbx-surface);
+  border: 1px solid var(--rbx-border);
+  border-radius: var(--rbx-radius);
+  padding: 12px;
+  box-shadow: var(--rbx-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rbx-side-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  color: var(--rbx-text-main);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: var(--rbx-radius);
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.rbx-side-link:hover, .rbx-side-link.active {
+  background-color: var(--rbx-surface-hover);
+  color: var(--rbx-blue);
+}
+
+/* Home Content Feed Area */
+.rbx-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.rbx-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.rbx-section-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--rbx-text-main);
+}
+
+.rbx-see-all {
+  font-size: 13px;
+  color: var(--rbx-blue);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.rbx-see-all:hover {
+  text-decoration: underline;
+}
+
+/* Game Tiles Grid (Continue Playing / Popular) */
+.rbx-game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.rbx-game-card {
+  background-color: var(--rbx-surface);
+  border: 1px solid var(--rbx-border);
+  border-radius: var(--rbx-radius);
+  overflow: hidden;
+  box-shadow: var(--rbx-shadow);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.rbx-game-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.rbx-game-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 1; /* Classic square Roblox game icons */
+  background-color: var(--rbx-bg-secondary);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.rbx-game-info {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rbx-game-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--rbx-text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+.rbx-game-stats-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--rbx-text-muted);
+}
+
+.rbx-stat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}

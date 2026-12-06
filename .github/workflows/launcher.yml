@@ -1,0 +1,172 @@
+name: Build Golast desktop
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+  pull_request:
+    paths:
+      - "goplauncher/**"
+      - "web/**"
+      - "api/**"
+      - "src/**"
+      - "vendors/lua_5.5.1/**"
+      - ".github/workflows/launcher.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install web dependencies
+        run: npm ci --prefix web
+      - name: Lint web client
+        run: npm run lint --prefix web
+      - name: Test shader feature flags
+        run: npm test --prefix web
+      - name: Build web client
+        run: npm run build --prefix web
+      - name: Install API dependencies
+        run: npm ci --prefix api
+      - name: Check API
+        run: npm run build --prefix api
+
+  windows:
+    needs: validate
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: goplauncher
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: goplauncher/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Check launcher source
+        run: npm run check
+      - name: Pack the Golast project bundle
+        run: npm run pack:golast
+      - name: Build Windows installer and portable app
+        run: npm run dist:win
+      - name: Build Golast desktop installer and portable app
+        run: npm run dist:golast:win
+      - name: Upload Windows executables
+        uses: actions/upload-artifact@v4
+        with:
+          name: Golast-Windows-${{ github.run_number }}
+          path: |
+            goplauncher/dist/*.exe
+            goplauncher/dist-golast/*.exe
+            gopl_golast.gle
+          if-no-files-found: error
+          retention-days: 30
+
+  macos:
+    needs: validate
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: goplauncher
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: goplauncher/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Check launcher source
+        run: npm run check
+      - name: Build Golast macOS disk image and archive
+        run: npm run dist:golast:mac
+      - name: Upload macOS packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: Golast-macOS-${{ github.run_number }}
+          path: |
+            goplauncher/dist-golast/*.dmg
+            goplauncher/dist-golast/*.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  linux:
+    needs: validate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: goplauncher
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: goplauncher/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Check launcher source
+        run: npm run check
+      - name: Build Golast Linux packages
+        run: npm run dist:golast:linux
+      - name: Upload Linux packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: Golast-Linux-${{ github.run_number }}
+          path: |
+            goplauncher/dist-golast/*.AppImage
+            goplauncher/dist-golast/*.deb
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Windows executables
+        uses: actions/download-artifact@v4
+        with:
+          name: Golast-Windows-${{ github.run_number }}
+          path: release-assets
+          merge-multiple: true
+      - name: Download macOS packages
+        uses: actions/download-artifact@v4
+        with:
+          name: Golast-macOS-${{ github.run_number }}
+          path: release-assets
+          merge-multiple: true
+      - name: Download Linux packages
+        uses: actions/download-artifact@v4
+        with:
+          name: Golast-Linux-${{ github.run_number }}
+          path: release-assets
+          merge-multiple: true
+      - name: Publish GitHub release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*

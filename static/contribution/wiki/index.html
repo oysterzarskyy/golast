@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contributing | Golast Dicts</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <p><a href="../../">Golast Dicts</a> / Contributing</p>
+  <h1 class="header-top">Contributing</h1>
+  <blockquote>Thanks for helping make Golast better. Keep changes focused, explain what changed, and document new workflows.</blockquote>
+
+  <h2>Get set up</h2>
+  <p>The API requires Node.js 20.6 or newer. Install dependencies from the repository root:</p>
+  <ul>
+    <li><code>npm install --prefix web</code></li>
+    <li><code>npm install --prefix api</code></li>
+  </ul>
+  <p>Configure <code>api/.env</code> with a <code>JWT_SECRET</code> at least 32 characters long. Keep secrets and local environment files out of commits.</p>
+
+  <h2>Check your changes</h2>
+  <p>For web changes, run <code>npm run lint</code> and <code>npm run build</code> from <code>web/</code>. For API changes, run <code>npm run build</code> from <code>api/</code>. Mention the checks you ran and any limitations.</p>
+
+  <h2>Security reports</h2>
+  <p>Do not publish sensitive vulnerability details in a public contribution. Contact the project maintainers privately.</p>
+
+  <hr>
+  <p><a href="../../">Back to the wiki home</a></p>
+</body>
+</html>

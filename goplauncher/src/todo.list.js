@@ -1,0 +1,5 @@
+/*
+
+use bytecode and manipulation to protect it
+
+*/

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home - Roblox</title>
+  
+  <!-- Google Font (Source Sans Pro via Bunny Fonts) -->
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=source-sans-pro:300,400,600,700" rel="stylesheet" />
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar (Classic Blue Header) -->
+  <header class="rbx-header">
+    <div class="rbx-header-left">
+      <a href="#" class="rbx-logo"><img src="https://static.wikia.nocookie.net/roblox/images/b/ba/2018_Roblox_Logo.png/revision/latest?cb=20210316035700" width="25%"></a>
+      <div class="rbx-search-bar">
+        <glt-icon class="glt-search glt-sm" style="color: rgba(255,255,255,0.7); margin-right: 6px;"></glt-icon>
+        <input type="text" placeholder="Search">
+      </div>
+    </div>
+    
+    <div class="rbx-header-right">
+      <!-- Robux Balance Badge -->
+      <div class="rbx-robux-pill">
+        <glt-icon class="glt-robux glt-sm" style="color: #02b752;"></glt-icon>
+        <span>1,250</span>
+      </div>
+      <!-- Notifications Bell -->
+      <button class="rbx-nav-icon-btn" title="Notifications">
+        <glt-icon class="glt-bell"></glt-icon>
+      </button>
+      <!-- Messages Chat -->
+      <button class="rbx-nav-icon-btn" title="Chat">
+        <glt-icon class="glt-chat"></glt-icon>
+      </button>
+      <!-- Settings Gear / Theme Toggle -->
+      <button class="rbx-nav-icon-btn" title="Toggle Theme" onclick="toggleTheme()">
+        <glt-icon class="glt-settings"></glt-icon>
+      </button>
+    </div>
+  </header>
+
+  <!-- App Body Layout (Sidebar + Feed) -->
+  <div class="rbx-app-body">
+    
+    <!-- Left Sidebar Navigation -->
+    <aside class="rbx-sidebar">
+      <a href="#" class="rbx-side-link active">
+        <glt-icon class="glt-home"></glt-icon>
+        Home
+      </a>
+      <a href="#" class="rbx-side-link">
+        <glt-icon class="glt-user"></glt-icon>
+        Profile
+      </a>
+      <a href="#" class="rbx-side-link">
+        <glt-icon class="glt-friends"></glt-icon>
+        Friends
+      </a>
+      <a href="#" class="rbx-side-link">
+        <glt-icon class="glt-shop"></glt-icon>
+        Catalog
+      </a>
+    </aside>
+
+    <!-- Main Content Feed -->
+    <main class="rbx-feed">
+      
+      <!-- Section: Continue Playing -->
+      <div>
+        <div class="rbx-section-header">
+          <h2 class="rbx-section-title">Continue Playing</h2>
+          <a href="#" class="rbx-see-all">See All</a>
+        </div>
+
+        <div class="rbx-game-grid">
+          <!-- Game Card 1: TPS: Ultimate Soccer -->
+          <div class="rbx-game-card">
+            <div class="rbx-game-thumb base64"></div>
+            <div class="rbx-game-info">
+              <h4 class="rbx-game-name">TPS: Ultimate Soccer</h4>
+              <div class="rbx-game-stats-row">
+                <span class="rbx-stat-badge">
+                  <glt-icon class="glt-like glt-sm"></glt-icon> 94%
+                </span>
+                <span class="rbx-stat-badge">
+                  <glt-icon class="glt-friends glt-sm"></glt-icon> 667
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Game Card 2: Prison Life (with Wiki Thumbnail URL) -->
+          <div class="rbx-game-card">
+            <div class="rbx-game-thumb" style="background-image: url('https://static.wikia.nocookie.net/prison-life-roblox/images/4/47/SniperGameIcon.png/revision/latest?cb=20260124181359');"></div>
+            <div class="rbx-game-info">
+              <h4 class="rbx-game-name">Prison Life</h4>
+              <div class="rbx-game-stats-row">
+                <span class="rbx-stat-badge">
+                  <glt-icon class="glt-like glt-sm"></glt-icon> 89%
+                </span>
+                <span class="rbx-stat-badge">
+                  <glt-icon class="glt-friends glt-sm"></glt-icon> 1.2K
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Game Card 3: Lumber Tycoon 2 -->
+          <div class="rbx-game-card">
+            <div class="rbx-game-thumb" style="background: linear-gradient(135deg, #95692b 0%, #3d2811 100%);"></div>
+            <div class="rbx-game-info">
+              <h4 class="rbx-game-name">Lumber Tycoon 2</h4>
+              <div class="rbx-game-stats-row">
+                <span class="rbx-stat-badge">
+                  <glt-icon class="glt-like glt-sm"></glt-icon> 96%
+                </span>
+                <span class="rbx-stat-badge">
+                  <glt-icon class="glt-friends glt-sm"></glt-icon> 3.4K
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Recommended For You -->
+      <div>
+        <div class="rbx-section-header">
+          <h2 class="rbx-section-title">Recommended For You</h2>
+          <a href="#" class="rbx-see-all">See All</a>
+        </div>
+
+        <div class="rbx-game-grid">
+          <!-- Game Card 4 -->
+          <div class="rbx-game-card">
+            <div class="rbx-game-thumb" style="background: linear-gradient(135deg, #952b2b 0%, #3d1111 100%);"></div>
+            <div class="rbx-game-info">
+              <h4 class="rbx-game-name">Dandy's World Lab</h4>
+              <div class="rbx-game-stats-row">
+                <span class="rbx-stat-badge">
+                  <glt-icon class="glt-like glt-sm"></glt-icon> 92%
+                </span>
+                <span class="rbx-stat-badge">
+                  <glt-icon class="glt-friends glt-sm"></glt-icon> 850
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Theme Toggle Script -->
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const currentTheme = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', currentTheme === 'dark' ? 'light' : 'dark');
+    }
+  </script>
+
+</body>
+</html>

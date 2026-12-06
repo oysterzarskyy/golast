@@ -1,0 +1,26 @@
+services:
+  golast:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 4000
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env file}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:4000}
+      GOLAST_DATA_DIR: /data
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      MODERATION_ALERT_TO: ${MODERATION_ALERT_TO:-}
+    ports:
+      - "${PORT:-4000}:4000"
+    volumes:
+      - golast-data:/data
+    restart: unless-stopped
+
+volumes:
+  golast-data:

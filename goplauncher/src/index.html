@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;" />
+    <title>GopLauncher</title>
+    <link rel="stylesheet" href="launcher.css" />
+    <script defer src="renderer.cjs"></script>
+  </head>
+  <body>
+    <main class="window-shell">
+      <header class="topbar">
+        <div class="brand-mark" aria-hidden="true">G</div>
+        <div><p class="eyebrow">GO PROJECTS</p><h1>GopLauncher</h1></div>
+        <span class="version-chip">DESKTOP</span>
+      </header>
+      <section class="welcome-panel">
+        <div class="welcome-copy">
+          <span class="status-dot"></span><span class="eyebrow">PROJECT HUB</span>
+          <h2>One place to start<br />your worlds.</h2>
+          <p>Open a compact <code>.gle</code> project bundle and launch its configured services.</p>
+        </div>
+        <div class="orb" aria-hidden="true"><span></span><i></i></div>
+      </section>
+      <section class="project-panel" aria-live="polite">
+        <div class="panel-heading"><div><p class="eyebrow">SELECTED PROJECT</p><h2 id="project-name">No project selected</h2></div><button class="button-secondary" id="open-folder" disabled>Open folder</button></div>
+        <p class="project-path" id="project-path">Browse for a .gle file or open one with GopLauncher.</p>
+        <div class="task-list" id="task-list"><div class="empty-task"><span>↗</span><p>Your launch tasks will appear here.</p></div></div>
+        <div class="actions"><button class="button-secondary" id="browse-project"><span>＋</span> Browse projects</button><button class="button-primary" id="launch-project" disabled><span>▶</span> Launch project</button></div>
+      </section>
+      <footer><span>GopLauncher · Cross-platform project launcher</span><span>Only open bundles you trust.</span></footer>
+      <div class="toast" id="toast" role="status"></div>
+    </main>
+  </body>
+</html>

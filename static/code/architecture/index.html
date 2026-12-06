@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A detailed map of the Golast 1.0 Tiramisù codebase and its current architecture.">
+  <title>Architecture and Codebase | Golast Dicts</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <p><a href="../../">Golast Dicts</a> / Architecture</p>
+  <h1 class="header-top">Architecture and codebase</h1>
+  <blockquote>Golast 1.0 — Codename Tiramisù. This page describes what the repository builds today, how its components connect, and where the prototype still has deliberate limits.</blockquote>
+
+  <p><a href="../../releases/golast-1-0/">Read the Golast 1.0 release notes</a> for the version overview. The version name identifies the project's first documented milestone; component package manifests still maintain their own versions.</p>
+
+  <h2>At a glance</h2>
+  <table>
+    <thead>
+      <tr><th>Area</th><th>Repository path</th><th>Role</th><th>Current boundary</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Browser client</td><td><code>web/</code></td><td>Experience discovery, account screens, Studio, and a WebGL scene preview.</td><td>It is not a complete real-time game runtime.</td></tr>
+      <tr><td>HTTP API</td><td><code>api/</code></td><td>Accounts, experience listings, scene data, likes, and launch tickets.</td><td>Uses local LowDB JSON storage for this prototype.</td></tr>
+      <tr><td>Desktop packaging</td><td><code>goplauncher/</code></td><td>Electron launchers and platform-specific application packages.</td><td>Project bundles describe local tasks; they are not encrypted.</td></tr>
+      <tr><td>Native runtime</td><td><code>src/</code></td><td>Go scene runner, C++ world core, C ABI, and script VM integration.</td><td>World and gameplay APIs remain intentionally small.</td></tr>
+      <tr><td>Static handbook</td><td><code>static/</code></td><td>Project introduction, release notes, and contributor documentation.</td><td>Published separately from the interactive web application.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Golast 1.0: Tiramisù</h2>
+  <p>Tiramisù is the first project version name used by this handbook. It brings the web client, Fastify API, Go/C++ native foundation, Goa scripting facade, and Electron packaging into one repository. The name is a milestone label, not a claim that every subsystem is feature-complete or production-certified.</p>
+  <p>Each component can be built and checked independently. The top-level release workflow validates the web and API, then builds desktop packages on their respective operating systems. Native CMake builds fetch a pinned Luau revision; Lua 5.5.1 is kept in the repository under <code>vendors/lua_5.5.1/</code>.</p>
+
+  <h2>Browser client and Studio</h2>
+  <p><code>web/</code> is a React application built with Vite. Its pages cover sign-in, discovery, experience details, Studio scene editing, and the browser play/preview flow. The API client uses <code>VITE_API_URL</code> when configured and otherwise targets the local development API.</p>
+  <p>Studio creates editable scenes from templates and displays them with Three.js/WebGL. It generates procedural surface textures in the browser, uses standard Three.js materials, and provides orbit controls, selection, and shadows. Shader feature flags are restricted boolean build-time settings: they can toggle bump maps or shader diagnostics, but cannot provide or evaluate arbitrary shader source.</p>
+  <p>Published scenes are validated data. The API does not execute uploaded Lua, Luau, JavaScript, or native code as part of scene publication. The current native world model focuses on a small set of basic shapes; the browser editor and C++ model are not yet a complete simulator with terrain, joints, networking, or a full physics system.</p>
+
+  <h2>API and stored data</h2>
+  <p><code>api/</code> is a Fastify service. Its routes handle account registration and login, experience listings, validated scene content, likes, launch tickets, and moderation-related responses. Passwords are hashed with bcrypt and authenticated sessions use JWTs. LowDB stores development data in <code>api/db.json</code>; this is convenient for a local prototype, not a substitute for a production database deployment.</p>
+  <p>Keep secrets in an ignored <code>.env</code> file, use a unique JWT secret, and do not publish credentials or personal data in a scene, project bundle, or static page. Rate limits and input validation reduce common mistakes, but do not by themselves make a public deployment secure.</p>
+
+  <h2>Go, C++, and Goa</h2>
+  <p>The native project is under <code>src/</code>. The Go command-line runtime reads scene JSON and uses cgo to call the C++ world API. The world core validates basic part data and offers bounds and point-query operations. <code>GolastEngine</code>, <code>GolastSecurity</code>, and <code>GolastLuau</code> are CMake-built native libraries; their exact file extensions depend on the target operating system.</p>
+  <p>Goa presents one C API with two explicit script dialects:</p>
+  <ul>
+    <li><strong>Lua 5.5:</strong> built from the vendored upstream C sources, excluding the standalone <code>lua.c</code> and <code>luac.c</code> command-line entry points.</li>
+    <li><strong>Luau:</strong> built from the pinned upstream Luau compiler and VM targets.</li>
+  </ul>
+  <p>A script selects <code>lua55</code> or <code>luau</code>; the grammars are not merged, so one script cannot mix syntax from both dialects. Both backends restrict unsafe standard-library access and apply source, memory, and instruction limits. This is a small embedded scripting foundation, not a drop-in implementation of Roblox services such as <code>Workspace</code>, <code>Players</code>, or <code>DataStoreService</code>.</p>
+  <p>The C and C++ public headers are <code>src/include/golast.h</code> and <code>src/include/golast.hpp</code>. They expose lookups into the part-size and color catalog in <code>src/include/studioDetails.hpp</code>; the C API also reports its ABI version. <code>asm/api.asm</code> provides the version function for MinGW x86/x64 builds, with a C++ fallback for other toolchains. A Rust FFI scaffold is present under <code>rust/goa-bridge/</code>; it is groundwork, not a production Rust runtime.</p>
+
+  <h2>Desktop apps and package formats</h2>
+  <p><code>goplauncher/</code> contains two Electron entry points: GopLauncher opens trusted <code>.gle</code> project bundles, while Golast Desktop packages the browser client, local API, and native files together. A bundle is compressed and encoded rather than encrypted. The launcher shows the requested local tasks and asks for confirmation before starting them; only open bundles you trust.</p>
+  <ul>
+    <li><strong>Windows:</strong> NSIS installer and portable executable.</li>
+    <li><strong>macOS:</strong> DMG disk image and ZIP archive.</li>
+    <li><strong>Linux:</strong> AppImage and Debian package.</li>
+  </ul>
+  <p>Automated macOS packages are unsigned unless signing credentials are configured. Public macOS distribution requires Developer ID signing and notarization. Linux and Windows packages also need platform-specific testing on their target systems before broad distribution.</p>
+
+  <h2>Security and trust boundaries</h2>
+  <p>Do not treat client-side checks as a security authority. The native signature-verification API checks the named files supplied by the application on Windows; it does not enumerate unrelated process modules, collect hardware identifiers, or silently report users. The non-Windows implementation reports that this Windows-specific check is unsupported.</p>
+  <p>Goa removes selected unsafe globals and limits execution resources, but embedding a scripting VM still requires careful review whenever new APIs, libraries, or host callbacks are exposed. Avoid giving untrusted scripts filesystem, process, network, or unrestricted native access. Shader flags similarly accept only a small allowlist of literal booleans and never load shader text from a user-controlled source.</p>
+
+  <h2>Build and verification map</h2>
+  <ul>
+    <li>Web client: run <code>npm ci</code>, <code>npm test</code>, <code>npm run lint</code>, and <code>npm run build</code> from <code>web/</code>.</li>
+    <li>API: run <code>npm ci</code>, <code>npm test</code>, and <code>npm run build</code> from <code>api/</code>.</li>
+    <li>Native libraries: configure and build <code>src/CMakeLists.txt</code> with CMake and a C++17 toolchain. Luau is fetched at the pinned revision during configuration.</li>
+    <li>Go runtime: build from <code>src/</code> with cgo enabled and a working C/C++ toolchain.</li>
+    <li>Desktop packages: use the platform-specific <code>dist:golast:*</code> scripts from <code>goplauncher/</code>; build on the operating system being packaged.</li>
+  </ul>
+  <p>A successful web build does not verify native VM execution, platform installers, signing, or GPU behavior. Run the relevant tests on each target platform and report anything that could not be exercised.</p>
+
+  <h2>What is not included yet</h2>
+  <ul>
+    <li>A large-scale multiplayer simulation or production-hosted game server.</li>
+    <li>A full physics, animation, audio, terrain, or asset pipeline.</li>
+    <li>Automatic compatibility with Roblox games, Roblox APIs, or Roblox assets.</li>
+    <li>Production database operations, backups, account recovery, and deployment monitoring.</li>
+    <li>Signed and notarized macOS releases or a security certification.</li>
+  </ul>
+
+  <hr>
+  <p><a href="../../">Back to Golast Dicts</a> · <a href="../../releases/golast-1-0/">Golast 1.0 release notes</a></p>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Golast 1.0, Codename Tiramisù: first-version overview, components, platform targets, and known limitations.">
+  <title>Golast 1.0 — Tiramisù | Golast Dicts</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <p><a href="../../">Golast</a> / <a href="../../wiki/">Golast Dicts</a> / Versions</p>
+  <h1 class="header-top">Golast 1.0</h1>
+  <blockquote><strong>Codename: Tiramisù</strong><br>First named project version and the baseline for the next stage of development.</blockquote>
+
+  <p>Golast 1.0 brings the current browser client, local API, Go/C++ native foundation, Goa script facade, and Electron desktop packaging together as one documented project milestone. The version name describes the project as a whole; individual package manifests continue to track their component versions independently.</p>
+  <p>This is an early community-built project, not a claim of production readiness, a complete game platform, or compatibility with Roblox. The details below distinguish what exists in the repository from systems that remain future work.</p>
+
+  <h2>What is included</h2>
+  <h3>Discover and create in the browser</h3>
+  <p>The React and Vite client provides account screens, experience discovery, detail pages, a template-based create flow, and a Studio interface. Studio lets a user edit simple scenes and preview them using Three.js and WebGL, including generated surface detail and shadows. Its shader switches are allowlisted boolean build-time flags for bump maps and shader diagnostics; they do not accept shader source text.</p>
+
+  <h3>API and experience data</h3>
+  <p>The Fastify API provides account and experience routes, scene validation, likes, launch tickets, and moderation-related responses. It hashes passwords and uses JWT-based sessions. LowDB stores prototype data in a local JSON file. That storage model is suitable for local development and demonstrations, but it does not provide production-grade database availability, backup, or multi-instance coordination.</p>
+
+  <h3>Go and C++ native foundation</h3>
+  <p>The Go runtime reads scene JSON and uses cgo to call the C++ world core. The C++ API supports a small validated world model and queries such as part counts, bounds, and point containment. CMake builds the native engine libraries. The C and C++ headers expose the part-size and color catalog and an API version; they are a small stable surface for native consumers, not a complete editor SDK.</p>
+
+  <h3>Goa script runtimes</h3>
+  <p>Goa provides one C-facing API over two explicit dialect choices:</p>
+  <ul>
+    <li><strong>Lua 5.5:</strong> uses the vendored Lua 5.5.1 C runtime. Interpreter and compiler command-line entry points are omitted from the library.</li>
+    <li><strong>Luau:</strong> uses the official Luau compiler and VM from a pinned upstream revision.</li>
+  </ul>
+  <p>Choose one dialect for each script. Lua 5.5 and Luau syntax are not combined into one grammar. Both execution paths restrict selected unsafe libraries and enforce source, memory, and instruction limits. Host APIs remain limited; Roblox services and APIs are not implicitly available.</p>
+
+  <h3>Desktop launchers</h3>
+  <p>GopLauncher handles trusted <code>.gle</code> project bundles. Golast Desktop packages the web client, local API, and native files into a desktop application. A <code>.gle</code> bundle is compressed and encoded, not encrypted. Review the project and requested local tasks before opening a bundle.</p>
+
+  <h2>Platform build targets</h2>
+  <table>
+    <thead>
+      <tr><th>Platform</th><th>Golast Desktop packages</th><th>Distribution note</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Windows</td><td>NSIS installer and portable executable</td><td>Build and test on Windows.</td></tr>
+      <tr><td>macOS</td><td>DMG disk image and ZIP archive</td><td>CI packages are unsigned unless signing credentials are configured; public distribution requires signing and notarization.</td></tr>
+      <tr><td>Linux</td><td>AppImage and Debian package</td><td>Build on Linux and verify dependencies on target distributions.</td></tr>
+    </tbody>
+  </table>
+  <p>Packaging targets describe available build configurations. They are not a guarantee that every release artifact has been built, signed, tested on every device, or published.</p>
+
+  <h2>Known limitations</h2>
+  <ul>
+    <li>The browser experience is a scene viewer and prototype play surface, not a full multiplayer game runtime.</li>
+    <li>The C++ world model and Studio editor support only a small set of basic shapes and scene operations.</li>
+    <li>There is no full terrain, physics, animation, audio, or asset-authoring pipeline.</li>
+    <li>There is no production-scale game server, real-time networking, or authoritative simulation service.</li>
+    <li>Published scenes are validated data; arbitrary user scripts are not run by the API.</li>
+    <li>Lua 5.5 and Luau are separate language modes, not a Roblox compatibility layer.</li>
+    <li>Rust support is scaffolding for a future bridge, not a complete Rust engine module.</li>
+    <li>Native signature verification is Windows-specific and limited to explicitly supplied component paths; it is not a general anti-cheat or a guarantee of application integrity.</li>
+    <li>Local JSON storage, unsigned desktop packages, and development defaults need deployment-specific review before a public service launch.</li>
+  </ul>
+
+  <h2>Verification and project hygiene</h2>
+  <p>Web changes can be checked with the web package's tests, lint, and production build. API changes have a separate test and syntax/build check. Native changes require CMake, a C++17 toolchain, and cgo for Go integration. Desktop packaging should run on the operating system that produces the package. A passing frontend build does not validate native execution, GPU drivers, signing, or platform installer behavior.</p>
+  <p>Keep credentials out of source, avoid committing local database files or generated installers, and record which platform-specific checks were actually run. Treat platform builds and feature flags as configurable behavior—not as security certification.</p>
+
+  <h2>Continue exploring</h2>
+  <ul>
+    <li><a href="../../code/architecture/">Architecture and codebase</a> — component responsibilities and boundaries.</li>
+    <li><a href="../../studio/wiki/">Studio basics</a> — how to create and preview a simple scene.</li>
+    <li><a href="../../contribution/wiki/">Contributing</a> — setup and local checks.</li>
+    <li><a href="../../wiki/">Golast Dicts</a> — all handbook articles.</li>
+  </ul>
+
+  <hr>
+  <p><a href="../../">Back to Golast 1.0</a></p>
+</body>
+</html>

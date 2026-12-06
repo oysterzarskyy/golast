@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Golast 1.0 — Codename Tiramisù. Project introduction and links to the Golast Dicts handbook.">
+  <title>Golast 1.0 — Tiramisù</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <h1 class="header-top">Golast 1.0</h1>
+  <blockquote class="header-bottom">Codename Tiramisù · A community-built game platform project</blockquote>
+
+  <h2>Welcome</h2>
+  <p>Golast 1.0, codenamed Tiramisù, is the project's first named version: a community-built platform for creating, sharing, and discovering game experiences. The name marks a project milestone, not a claim that every component is production-ready. This page introduces the project; <a href="./wiki/">Golast Dicts</a> is the separate handbook with guides, release notes, and technical details.</p>
+
+  <h2>What is in Golast 1.0?</h2>
+  <ul>
+    <li><strong>Web client and Studio:</strong> browse experiences, manage an account, create scenes from templates, and preview basic 3D worlds in WebGL.</li>
+    <li><strong>API:</strong> manages account and experience data, validated scenes, likes, launch tickets, and moderation responses.</li>
+    <li><strong>Go and C++ native foundation:</strong> a Go command-line runtime calls a C++ world core through cgo; CMake builds the native libraries.</li>
+    <li><strong>Goa scripting facade:</strong> embeds either Lua 5.5 or Luau as an explicitly selected, resource-limited dialect.</li>
+    <li><strong>Desktop apps:</strong> GopLauncher opens trusted project bundles, and Golast Desktop packages the local web/API experience.</li>
+  </ul>
+
+  <h2>Project status and scope</h2>
+  <p>Tiramisù is an early platform milestone. The browser Studio is a simple scene editor and preview, not a full game engine. There is no large-scale multiplayer simulation, complete physics/asset pipeline, or automatic Roblox compatibility. The API uses local JSON storage for prototype data; deployers still need operational safeguards and a production database.</p>
+  <p>Package manifests keep their own component versions. The Golast 1.0 name on this site is the project's release identity and does not silently change those independent package versions.</p>
+
+  <h2>Explore the wiki</h2>
+  <p><a href="./wiki/">Visit Golast Dicts</a> for <a href="./releases/golast-1-0/">Golast 1.0 release notes</a>, <a href="./contribution/wiki/">contribution guidance</a>, <a href="./studio/wiki/">Studio basics</a>, <a href="./code/architecture/">the codebase architecture</a>, and <a href="./contributors/credits/">project credits</a>.</p>
+
+  <footer>
+    <hr>
+    <p>Golast 1.0 · Codename Tiramisù. This introduction and the wiki are part of the Golast project; the interactive web application is maintained separately.</p>
+  </footer>
+</body>
+</html>

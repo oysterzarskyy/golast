@@ -1,0 +1,33 @@
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+/envs/
+
+# Dependencies, generated web output, and desktop builds
+node_modules/
+**/node_modules/
+web/dist/
+web/dist-ssr/
+goplauncher/dist/
+goplauncher/dist-golast/
+goplauncher/release/
+coverage/
+**/coverage/
+**/target/
+
+# Local data, logs, and native build output
+api/db.json
+api/db.json.*
+*.log
+/src/golast-engine.exe
+/src/engine_tests/engine-tests.exe
+/src/build/
+
+# Tool and OS artifacts
+.DS_Store
+Thumbs.db
+.idea/

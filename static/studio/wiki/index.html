@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Basics | Golast 1.0 — Tiramisù</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <p><a href="../../">Golast Dicts</a> / Studio basics</p>
+  <h1 class="header-top">Studio basics</h1>
+  <p>Golast 1.0 · Codename Tiramisù</p>
+  <blockquote>Golast Studio is an early browser-based block builder for assembling and playtesting simple 3D scenes.</blockquote>
+
+  <h2>Build and publish</h2>
+  <ol>
+    <li>Sign in and open Studio from the main navigation.</li>
+    <li>Add blocks or spheres, then select an object to adjust its name, position, size, and color.</li>
+    <li>Use Playtest to inspect the scene, then provide an experience title and description to publish it.</li>
+  </ol>
+  <p>Published scenes are stored as validated data by the API and can be opened in the browser experience viewer.</p>
+
+  <h2>Native reference catalog</h2>
+  <p><code>src/include/studioDetails.hpp</code> contains named part-size rules and color values. <code>src/include/golast.h</code> exposes C lookup functions, while <code>src/include/golast.hpp</code> offers C++ lookup helpers. The catalog is reference data: the current C++ world validator has its own narrower scene limits and does not automatically enforce every catalog scaling note.</p>
+
+  <h2>Current limits</h2>
+  <p>This is a prototype scene editor, not a full game engine. It supports basic blocks and spheres, with no full scripting integration, physics system, terrain tools, or multiplayer runtime. See the <a href="../../code/architecture/">architecture notes</a> for the broader engine and release boundaries.</p>
+
+  <hr>
+  <p><a href="../../">Back to the wiki home</a></p>
+</body>
+</html>

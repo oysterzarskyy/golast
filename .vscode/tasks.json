@@ -1,0 +1,117 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Goa: Configure native build",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "-S",
+                "src",
+                "-B",
+                "src/build",
+                "-DCMAKE_BUILD_TYPE=Release"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Goa: Build static library",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "src/build",
+                "--config",
+                "Release",
+                "--target",
+                "goa"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "Goa: Configure native build",
+            "problemMatcher": []
+        },
+        {
+            "label": "Goa: Build C++ targets",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "src/build",
+                "--config",
+                "Release",
+                "--target",
+                "GolastEngine",
+                "GolastSecurity",
+                "GolastLuau",
+                "GoaSmoke"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "Goa: Build static library",
+            "problemMatcher": []
+        },
+        {
+            "label": "Goa: Run C++ tests",
+            "type": "shell",
+            "command": "ctest",
+            "args": [
+                "--test-dir",
+                "src/build",
+                "-C",
+                "Release",
+                "--output-on-failure"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "Goa: Build C++ targets",
+            "problemMatcher": []
+        },
+        {
+            "label": "Goa: Run Go tests",
+            "type": "shell",
+            "command": "go",
+            "args": [
+                "test",
+                "./..."
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/src"
+            },
+            "dependsOn": "Goa: Run C++ tests",
+            "problemMatcher": []
+        },
+        {
+            "label": "Goa: Build Go engine",
+            "type": "shell",
+            "command": "go",
+            "args": [
+                "build",
+                "-o",
+                "build/golast-engine.exe",
+                "."
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/src"
+            },
+            "dependsOn": "Goa: Run Go tests",
+            "problemMatcher": []
+        },
+        {
+            "label": "Build Goa, C++ and Go",
+            "dependsOn": "Goa: Build Go engine",
+            "dependsOrder": "sequence",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}

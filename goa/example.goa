@@ -1,0 +1,13 @@
+-- golast goa 1
+
+--[[ 
+    goa
+]]
+
+local db = require("ReplicatedStorage/authContext")
+
+local dbr = wfc:(db) -- waitforchild demo
+
+if dbr == output(.noerr) -- if 0 errors found on the waitforchild, return:
+    return "absolutely simple dbr"
+end

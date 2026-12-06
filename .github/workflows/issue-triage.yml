@@ -1,0 +1,103 @@
+name: Open-Source AI Bug & Stack Audit
+
+on:
+  issues:
+    types: [opened]
+  schedule:
+    # Runs every Monday at 08:00 UTC
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  ai-triage-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache Ollama model weights
+        uses: actions/cache@v4
+        with:
+          path: ~/.ollama/models
+          key: ollama-qwen2.5-coder-3b
+
+      - name: Install and Start Ollama
+        run: |
+          curl -fsSL https://ollama.com | sh
+          ollama serve &
+          sleep 5
+          ollama pull qwen2.5-coder:3b
+
+      # 1. BUG TRIAGE ON NEW ISSUES
+      - name: Triage New Bug Issue
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          PROMPT="You are an open-source maintainer for a Go, Rust, Node.js, and Docker project. Analyze this issue:
+          1. Classify severity (Low / Medium / High) and likely stack area (Go, Rust, Node.js, Docker, or General).
+          2. Check if reproduction steps, version numbers, or error logs are missing.
+          3. Suggest 1-2 likely root causes or files to inspect.
+          Keep your reply concise and formatted in Markdown bullet points.
+          
+          Title: $ISSUE_TITLE
+          Body: $ISSUE_BODY"
+
+          RESPONSE=$(jq -n --arg prompt "$PROMPT" '{model: "qwen2.5-coder:3b", prompt: $prompt, stream: false}' \
+            | curl -s http://localhost:11434/api/generate -d @- \
+            | jq -r '.response')
+
+          gh issue comment "$ISSUE_NUMBER" --body "### 🤖 Automated Bug Triage
+          $RESPONSE"
+
+      # 2. MULTI-STACK DEPENDENCY & DOCKER AUDIT
+      - name: Scan Go, Rust, Node.js & Docker with Trivy
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'vuln,misconfig'
+          severity: 'HIGH,CRITICAL'
+          format: 'json'
+          output: 'trivy-results.json'
+
+      - name: Summarize Vulnerabilities & Open Issue
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Extract compact summary of CVEs and Dockerfile misconfigurations
+          FINDINGS=$(jq -c '[.Results[]? | {
+            Target: .Target,
+            Vulns: [.Vulnerabilities[]? | {ID: .VulnerabilityID, Pkg: .PkgName, Installed: .InstalledVersion, Fixed: .FixedVersion, Title: .Title}],
+            Misconfigs: [.Misconfigurations[]? | {ID: .ID, Title: .Title, Message: .Message}]
+          } | select((.Vulns | length > 0) or (.Misconfigs | length > 0))]' trivy-results.json)
+
+          if [ "$FINDINGS" = "[]" ] || [ -z "$FINDINGS" ]; then
+            echo "No High or Critical issues found."
+            exit 0
+          fi
+
+          # Cap input size to keep CPU inference fast
+          TRIMMED_FINDINGS=$(echo "$FINDINGS" | head -c 12000)
+
+          PROMPT="You are a DevSecOps engineer. Review these Trivy scan findings for our Go, Rust, Node.js, and Docker repo. Group findings by ecosystem, list the affected package or Dockerfile rule, and provide the exact CLI fix command (e.g., go get, cargo update, npm install, or Dockerfile change). Keep it actionable.
+          
+          Findings: $TRIMMED_FINDINGS"
+
+          SUMMARY=$(jq -n --arg prompt "$PROMPT" '{model: "qwen2.5-coder:3b", prompt: $prompt, stream: false}' \
+            | curl -s http://localhost:11434/api/generate -d @- \
+            | jq -r '.response')
+
+          gh issue create \
+            --title "Weekly Dependency & Docker Security Audit ($(date +%Y-%m-%d))" \
+            --body "$SUMMARY" \
+            --label "security,dependencies"
